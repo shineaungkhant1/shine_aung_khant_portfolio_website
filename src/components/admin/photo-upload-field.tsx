@@ -22,6 +22,7 @@ export function PhotoUploadField({ currentPhoto }: { currentPhoto?: string }) {
         src={preview}
         alt="Profile portrait preview"
         className="aspect-[4/5] w-32 rounded-[1.2rem] object-cover object-[center_15%] bg-line"
+        onError={() => setPreview(fallback)}
       />
       <div className="grid gap-4">
         <input type="hidden" name="photo" value={currentPhoto ?? ""} />
@@ -84,7 +85,8 @@ export function PhotoUploadField({ currentPhoto }: { currentPhoto?: string }) {
             }}
           />
           <span className={hintClass}>
-            JPG, PNG, or WebP. Large photos are resized automatically while keeping aspect ratio and clarity.
+            JPG, PNG, or WebP. Large photos are resized automatically. Uploads are stored in the database so they
+            survive API redeploys.
           </span>
           {busy ? <span className={hintClass}>Optimizing…</span> : null}
           {status ? <span className={hintClass}>{status}</span> : null}

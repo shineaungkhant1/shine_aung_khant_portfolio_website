@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const FALLBACK = "/portrait.jpg";
 
 export function HeroPortrait({
-  src = "/portrait.jpg",
+  src = FALLBACK,
   alt = "Portrait of Shine Aung Khant",
   caption,
 }: {
@@ -13,7 +15,12 @@ export function HeroPortrait({
   caption?: string;
 }) {
   const frame = useRef<HTMLDivElement>(null);
-  const unoptimized = src.startsWith("/uploads/");
+  const [current, setCurrent] = useState(src || FALLBACK);
+  const unoptimized = current.startsWith("/uploads/");
+
+  useEffect(() => {
+    setCurrent(src || FALLBACK);
+  }, [src]);
 
   useEffect(() => {
     const node = frame.current;
@@ -43,13 +50,16 @@ export function HeroPortrait({
     <figure className="mx-auto w-full max-w-64 sm:max-w-xs lg:mx-0 lg:max-w-none">
       <div ref={frame} className="media-in relative aspect-[4/5] overflow-hidden rounded-[1.6rem] bg-line">
         <Image
-          src={src}
+          src={current}
           alt={alt}
           fill
           priority
           unoptimized={unoptimized}
           sizes="(min-width: 1024px) 380px, 256px"
           className="object-cover object-[center_15%]"
+          onError={() => {
+            if (current !== FALLBACK) setCurrent(FALLBACK);
+          }}
         />
       </div>
       {caption ? <figcaption className="mt-3 text-sm text-muted">{caption}</figcaption> : null}

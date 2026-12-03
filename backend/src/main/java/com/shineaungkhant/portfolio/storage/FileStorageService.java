@@ -1,16 +1,13 @@
 package com.shineaungkhant.portfolio.storage;
 
-import com.shineaungkhant.portfolio.config.UploadProperties;
 import java.io.IOException;
-import java.io.InputStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 @Service
@@ -19,18 +16,13 @@ public class FileStorageService {
   private static final Logger log = LoggerFactory.getLogger(FileStorageService.class);
   private static final long MAX_BYTES = 5L * 1024 * 1024;
 
-  private final Path root;
+  private final StoredObjectRepository objects;
 
-  public FileStorageService(UploadProperties properties) throws IOException {
-    String configured = properties.dir() == null || properties.dir().isBlank() ? "./data/uploads" : properties.dir();
-    root = Path.of(configured).toAbsolutePath().normalize();
-    Files.createDirectories(root);
+  public FileStorageService(StoredObjectRepository objects) {
+    this.objects = objects;
   }
 
-  public Path root() {
-    return root;
-  }
-
+  @Transactional
   public StoredFile store(MultipartFile file, UploadKind kind) {
     if (file == null || file.isEmpty()) {
       throw new IllegalArgumentException("Choose a file to upload");
@@ -39,8 +31,20 @@ public class FileStorageService {
       throw new IllegalArgumentException("File must be 5 MB or smaller");
     }
 
-    byte[] header = readHeader(file);
-    String contentType = detectContentType(header);
+    byte[] bytes;
+    try {
+      bytes = file.getBytes();
+    } catch (IOException exception) {
+      throw new IllegalArgumentException("Could not read the uploaded file");
+    }
+    if (bytes.length == 0) {
+      throw new IllegalArgumentException("Choose a file to upload");
+    }
+    if (bytes.length > MAX_BYTES) {
+      throw new IllegalArgumentException("File must be 5 MB or smaller");
+    }
+
+    String contentType = detectContentType(bytes);
     if (contentType == null || !kind.allowsContentType(contentType)) {
       throw new IllegalArgumentException(switch (kind) {
         case PHOTO -> "Profile photo must be a JPG, PNG, or WebP image";
@@ -60,40 +64,25 @@ public class FileStorageService {
     }
 
     String filename = UUID.randomUUID().toString().replace("-", "") + "." + extension;
-    Path folder = root.resolve(kind.folder()).normalize();
-    if (!folder.startsWith(root)) {
-      throw new IllegalArgumentException("Invalid upload path");
-    }
-
-    try {
-      Files.createDirectories(folder);
-      Path target = folder.resolve(filename).normalize();
-      if (!target.startsWith(folder)) {
-        throw new IllegalArgumentException("Invalid upload path");
-      }
-      try (InputStream input = file.getInputStream()) {
-        Files.copy(input, target, StandardCopyOption.REPLACE_EXISTING);
-      }
-    } catch (IOException exception) {
-      throw new IllegalStateException("Could not store the uploaded file");
-    }
-
-    return new StoredFile("/uploads/" + kind.folder() + "/" + filename, contentType, file.getSize());
+    String id = kind.folder() + "/" + filename;
+    objects.save(new StoredObject(id, contentType, bytes));
+    return new StoredFile("/uploads/" + id, contentType, bytes.length);
   }
 
+  @Transactional
   public void deleteManaged(String publicPath) {
-    Path target = resolveManaged(publicPath);
-    if (target == null) {
+    String id = managedId(publicPath);
+    if (id == null) {
       return;
     }
     try {
-      Files.deleteIfExists(target);
-    } catch (IOException exception) {
+      objects.deleteById(id);
+    } catch (RuntimeException exception) {
       log.warn("Could not delete managed upload {}", publicPath, exception);
     }
   }
 
-  private Path resolveManaged(String publicPath) {
+  private static String managedId(String publicPath) {
     if (publicPath == null || publicPath.isBlank()) {
       return null;
     }
@@ -101,51 +90,43 @@ public class FileStorageService {
     if (!value.startsWith("/uploads/") || value.contains("..") || value.contains("//")) {
       return null;
     }
-    Path target = root.resolve(value.substring("/uploads/".length())).normalize();
-    if (!target.startsWith(root) || target.equals(root)) {
+    String id = value.substring("/uploads/".length());
+    if (!id.matches("[a-z]+/[a-z0-9._-]+")) {
       return null;
     }
-    return target;
+    return id;
   }
 
-  private static byte[] readHeader(MultipartFile file) {
-    try (InputStream input = file.getInputStream()) {
-      return input.readNBytes(16);
-    } catch (IOException exception) {
-      throw new IllegalArgumentException("Could not read the uploaded file");
-    }
-  }
-
-  public static String detectContentType(byte[] header) {
-    if (header == null || header.length < 4) {
+  public static String detectContentType(byte[] bytes) {
+    if (bytes == null || bytes.length < 4) {
       return null;
     }
-    if (header[0] == (byte) 0xFF && header[1] == (byte) 0xD8 && header[2] == (byte) 0xFF) {
+    if (bytes[0] == (byte) 0xFF && bytes[1] == (byte) 0xD8 && bytes[2] == (byte) 0xFF) {
       return "image/jpeg";
     }
-    if (header.length >= 8
-        && header[0] == (byte) 0x89
-        && header[1] == 0x50
-        && header[2] == 0x4E
-        && header[3] == 0x47
-        && header[4] == 0x0D
-        && header[5] == 0x0A
-        && header[6] == 0x1A
-        && header[7] == 0x0A) {
+    if (bytes.length >= 8
+        && bytes[0] == (byte) 0x89
+        && bytes[1] == 0x50
+        && bytes[2] == 0x4E
+        && bytes[3] == 0x47
+        && bytes[4] == 0x0D
+        && bytes[5] == 0x0A
+        && bytes[6] == 0x1A
+        && bytes[7] == 0x0A) {
       return "image/png";
     }
-    if (header.length >= 12
-        && header[0] == 'R'
-        && header[1] == 'I'
-        && header[2] == 'F'
-        && header[3] == 'F'
-        && header[8] == 'W'
-        && header[9] == 'E'
-        && header[10] == 'B'
-        && header[11] == 'P') {
+    if (bytes.length >= 12
+        && bytes[0] == 'R'
+        && bytes[1] == 'I'
+        && bytes[2] == 'F'
+        && bytes[3] == 'F'
+        && bytes[8] == 'W'
+        && bytes[9] == 'E'
+        && bytes[10] == 'B'
+        && bytes[11] == 'P') {
       return "image/webp";
     }
-    if (header[0] == '%' && header[1] == 'P' && header[2] == 'D' && header[3] == 'F') {
+    if (bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F') {
       return "application/pdf";
     }
     return null;
@@ -183,5 +164,4 @@ public class FileStorageService {
     }
     return name.substring(dot + 1).toLowerCase(Locale.ROOT);
   }
-
 }
