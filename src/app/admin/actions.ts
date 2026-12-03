@@ -122,10 +122,22 @@ export async function logout() {
 
 export async function saveProfile(formData: FormData) {
   await attempt("/admin/profile", async () => {
-    const uploaded = file(formData, "photoFile");
-    const photo = uploaded
-      ? (await apiUpload(uploaded, "photo")).url
+    const uploadedPhoto = file(formData, "photoFile");
+    const photo = uploadedPhoto
+      ? (await apiUpload(uploadedPhoto, "photo")).url
       : text(formData, "photo") || undefined;
+
+    const clearResume = text(formData, "clearResume") === "1";
+    const uploadedResume = file(formData, "resumeFile");
+    let resume: string | undefined;
+    if (clearResume && !uploadedResume) {
+      resume = undefined;
+    } else if (uploadedResume) {
+      resume = (await apiUpload(uploadedResume, "resume")).url;
+    } else {
+      resume = text(formData, "resume") || undefined;
+    }
+
     await apiSend("/api/profile", "PUT", {
       name: text(formData, "name"),
       role: text(formData, "role"),
@@ -137,7 +149,7 @@ export async function saveProfile(formData: FormData) {
       phoneHref: text(formData, "phoneHref"),
       linkedin: text(formData, "linkedin"),
       github: text(formData, "github"),
-      resume: text(formData, "resume"),
+      resume,
       photo,
       summary: text(formData, "summary"),
     });

@@ -11,7 +11,7 @@ const links = [
   { href: "/#contact", label: "Contact" },
 ];
 
-export function SiteHeader({ resumeHref }: { resumeHref: string }) {
+export function SiteHeader({ resumeHref }: { resumeHref?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -158,14 +158,16 @@ export function SiteHeader({ resumeHref }: { resumeHref: string }) {
                 </Link>
               );
             })}
-            <a
-              href={resumeHref}
-              data-resume-preview
-              className="relative py-1 transition-colors duration-200 hover:text-ink"
-              onMouseEnter={(event) => placeBar(event.currentTarget)}
-            >
-              Resume
-            </a>
+            {resumeHref ? (
+              <a
+                href={resumeHref}
+                data-resume-preview
+                className="relative py-1 transition-colors duration-200 hover:text-ink"
+                onMouseEnter={(event) => placeBar(event.currentTarget)}
+              >
+                Resume
+              </a>
+            ) : null}
             <span
               className="nav-indicator"
               style={{
@@ -209,18 +211,20 @@ export function SiteHeader({ resumeHref }: { resumeHref: string }) {
                   </Link>
                 </li>
               ))}
-              <li>
-                <a
-                  href={resumeHref}
-                  data-resume-preview
-                  className="flex min-h-12 items-center"
-                  onClick={() => {
-                    window.setTimeout(() => setOpen(false), 0);
-                  }}
-                >
-                  Resume
-                </a>
-              </li>
+              {resumeHref ? (
+                <li>
+                  <a
+                    href={resumeHref}
+                    data-resume-preview
+                    className="flex min-h-12 items-center"
+                    onClick={() => {
+                      window.setTimeout(() => setOpen(false), 0);
+                    }}
+                  >
+                    Resume
+                  </a>
+                </li>
+              ) : null}
             </ul>
           </nav>
         </div>

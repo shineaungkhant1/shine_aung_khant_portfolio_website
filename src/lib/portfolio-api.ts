@@ -75,7 +75,7 @@ export function apiDelete(path: string) {
   return request<void>(path, { method: "DELETE" });
 }
 
-export async function apiUpload(file: File, kind: "photo" | "certificate") {
+export async function apiUpload(file: File, kind: "photo" | "certificate" | "resume") {
   if (file.size > 5 * 1024 * 1024) {
     throw new ApiError("File must be 5 MB or smaller", 400);
   }

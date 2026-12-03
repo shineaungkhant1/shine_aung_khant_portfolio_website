@@ -47,7 +47,7 @@ public class Profile {
   @Column(nullable = false)
   private String github;
 
-  @Column(nullable = false)
+  @Column(length = 400)
   private String resume;
 
   @Column(length = 400)
@@ -123,7 +123,7 @@ public class Profile {
     phoneHref = Links.phoneHref(request.phoneHref());
     linkedin = Links.https(request.linkedin());
     github = Links.https(request.github());
-    resume = Links.resume(request.resume());
+    resume = Links.optionalSitePathOrHttps(request.resume());
     photo = Links.optionalSitePathOrHttps(request.photo());
     summary = Clean.required(request.summary());
   }

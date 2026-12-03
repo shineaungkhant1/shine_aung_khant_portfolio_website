@@ -14,9 +14,11 @@ export async function SiteFooter() {
             GitHub
           </a>
           <a className="nav-link" href={profile.emailHref} target="_blank" rel="noreferrer">Email</a>
-          <a className="nav-link" href={profile.resume} data-resume-preview>
-            Resume
-          </a>
+          {profile.resume ? (
+            <a className="nav-link" href={profile.resume} data-resume-preview>
+              Resume
+            </a>
+          ) : null}
         </div>
       </div>
     </footer>

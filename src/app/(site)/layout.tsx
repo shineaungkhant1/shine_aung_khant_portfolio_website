@@ -19,7 +19,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       >
         Skip to content
       </a>
-      <SiteHeader resumeHref={profile.resume} />
+      <SiteHeader resumeHref={profile.resume || undefined} />
       <main id="content">{children}</main>
       <SiteFooter />
       <ResumePreview />

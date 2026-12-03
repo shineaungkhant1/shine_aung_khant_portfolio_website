@@ -3,8 +3,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowIcon, DownloadIcon } from "@/components/icons";
-import { profile } from "@/lib/data";
-
 const pages = [
   {
     src: "/resume/page-1.png",
@@ -95,6 +93,7 @@ export function ResumePreview() {
   const [shown, setShown] = useState(false);
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<"enter" | "next" | "prev">("enter");
+  const [downloadHref, setDownloadHref] = useState("/Shine-Aung-Khant-Resume.pdf");
 
   useEffect(() => {
     setMounted(true);
@@ -105,6 +104,8 @@ export function ResumePreview() {
       const trigger = (event.target as Element | null)?.closest("[data-resume-preview]");
       if (!trigger) return;
       event.preventDefault();
+      const href = trigger.getAttribute("href");
+      if (href) setDownloadHref(href);
       setIndex(0);
       setDirection("enter");
       setOpen(true);
@@ -222,7 +223,7 @@ export function ResumePreview() {
             </button>
           </div>
           <a
-            href={profile.resume}
+            href={downloadHref}
             download="Shine-Aung-Khant-Resume.pdf"
             className="press inline-flex h-11 items-center gap-2 rounded-full bg-paper px-5 text-sm whitespace-nowrap text-ink hover:bg-clay hover:text-paper"
           >

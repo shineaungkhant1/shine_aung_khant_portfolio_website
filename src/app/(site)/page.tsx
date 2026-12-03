@@ -43,14 +43,16 @@ export default async function HomePage() {
             >
               Email me
             </a>
-            <a
-              href={profile.resume}
-              data-resume-preview
-              className="press inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-line px-5 text-sm whitespace-nowrap hover:border-ink"
-            >
-              <DownloadIcon />
-              View resume
-            </a>
+            {profile.resume ? (
+              <a
+                href={profile.resume}
+                data-resume-preview
+                className="press inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-line px-5 text-sm whitespace-nowrap hover:border-ink"
+              >
+                <DownloadIcon />
+                View resume
+              </a>
+            ) : null}
           </div>
         </div>
         <div className="enter enter-4">
@@ -94,16 +96,23 @@ export default async function HomePage() {
             <p className="font-serif text-4xl tracking-tight sm:text-5xl">{onAStore}</p>
             <p className="mt-2 text-muted">of them are on the App Store, Google Play, or both.</p>
           </div>
-          <div>
-            <a
-              href={profile.resume}
-              data-resume-preview
-              className="font-serif text-4xl tracking-tight transition-colors duration-200 hover:text-clay sm:text-5xl"
-            >
-              Resume
-            </a>
-            <p className="mt-2 text-muted">Open it first, then download if you want to send it.</p>
-          </div>
+          {profile.resume ? (
+            <div>
+              <a
+                href={profile.resume}
+                data-resume-preview
+                className="font-serif text-4xl tracking-tight transition-colors duration-200 hover:text-clay sm:text-5xl"
+              >
+                Resume
+              </a>
+              <p className="mt-2 text-muted">Open it first, then download if you want to send it.</p>
+            </div>
+          ) : (
+            <div>
+              <p className="font-serif text-4xl tracking-tight sm:text-5xl">Store-ready</p>
+              <p className="mt-2 text-muted">Built for App Store and Google Play release quality.</p>
+            </div>
+          )}
         </div>
       </section>
 

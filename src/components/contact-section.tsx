@@ -53,15 +53,17 @@ export async function ContactSection() {
               GitHub
             </a>
           </li>
-          <li>
-            <a
-              className="nav-link inline-flex min-h-11 items-center hover:text-clay"
-              href={profile.resume}
-              data-resume-preview
-            >
-              View resume
-            </a>
-          </li>
+          {profile.resume ? (
+            <li>
+              <a
+                className="nav-link inline-flex min-h-11 items-center hover:text-clay"
+                href={profile.resume}
+                data-resume-preview
+              >
+                View resume
+              </a>
+            </li>
+          ) : null}
           <li className="text-muted">
             {profile.location} · from {profile.origin}
           </li>

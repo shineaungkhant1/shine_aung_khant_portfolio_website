@@ -25,10 +25,14 @@ public class ProfileService {
   public Profile save(ProfileRequest request) {
     Profile profile = profiles.findAll().stream().findFirst().orElseGet(Profile::new);
     String previousPhoto = profile.getPhoto();
+    String previousResume = profile.getResume();
     profile.apply(request);
     Profile saved = profiles.save(profile);
     if (previousPhoto != null && !previousPhoto.equals(saved.getPhoto())) {
       storage.deleteManaged(previousPhoto);
+    }
+    if (previousResume != null && !previousResume.equals(saved.getResume())) {
+      storage.deleteManaged(previousResume);
     }
     return saved;
   }

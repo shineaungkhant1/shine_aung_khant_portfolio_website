@@ -33,14 +33,16 @@ export default async function AboutPage() {
         <h1 className="enter enter-1 mt-3 max-w-3xl font-serif text-4xl tracking-tight sm:text-6xl">
           I build the app, then I get it onto the stores.
         </h1>
-        <a
-          href={profile.resume}
-          data-resume-preview
-          className="press enter enter-2 mt-6 inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-5 text-sm whitespace-nowrap text-paper hover:bg-clay"
-        >
-          <DownloadIcon />
-          View resume
-        </a>
+        {profile.resume ? (
+          <a
+            href={profile.resume}
+            data-resume-preview
+            className="press enter enter-2 mt-6 inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-ink px-5 text-sm whitespace-nowrap text-paper hover:bg-clay"
+          >
+            <DownloadIcon />
+            View resume
+          </a>
+        ) : null}
         <div className="enter enter-3 mt-8 grid gap-8 text-lg leading-relaxed text-muted md:grid-cols-2">
           <p>
             I am {profile.name}, a {profile.role.toLowerCase()} from {profile.origin}, currently based in{" "}

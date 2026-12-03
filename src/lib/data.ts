@@ -10,7 +10,7 @@ export type Profile = {
   phoneHref: string;
   linkedin: string;
   github: string;
-  resume: string;
+  resume?: string;
   photo?: string;
   summary: string;
 };

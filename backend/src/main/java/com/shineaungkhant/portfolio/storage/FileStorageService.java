@@ -42,9 +42,11 @@ public class FileStorageService {
     byte[] header = readHeader(file);
     String contentType = detectContentType(header);
     if (contentType == null || !kind.allowsContentType(contentType)) {
-      throw new IllegalArgumentException(kind == UploadKind.PHOTO
-          ? "Profile photo must be a JPG, PNG, or WebP image"
-          : "Certificate must be a PDF, JPG, PNG, or WebP file");
+      throw new IllegalArgumentException(switch (kind) {
+        case PHOTO -> "Profile photo must be a JPG, PNG, or WebP image";
+        case RESUME -> "Resume must be a PDF file";
+        case CERTIFICATE -> "Certificate must be a PDF, JPG, PNG, or WebP file";
+      });
     }
 
     String extension = extensionFor(contentType);

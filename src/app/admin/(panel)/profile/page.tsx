@@ -1,5 +1,6 @@
 import { saveProfile } from "@/app/admin/actions";
 import { PhotoUploadField } from "@/components/admin/photo-upload-field";
+import { ResumeUploadField } from "@/components/admin/resume-upload-field";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { Notice, PageHeader, Panel, fieldClass, hintClass, labelClass, primaryClass } from "@/components/admin/ui";
 import { redirectOnApiError } from "@/lib/admin-problem";
@@ -81,12 +82,11 @@ export default async function ProfileAdminPage({
               GitHub
               <input className={fieldClass} name="github" required defaultValue={profile.github} />
             </label>
-            <label className={`${labelClass} sm:col-span-2`}>
-              Resume path
-              <input className={fieldClass} name="resume" required defaultValue={profile.resume} />
-              <span className={hintClass}>Public path such as /Shine-Aung-Khant-Resume.pdf</span>
-            </label>
           </div>
+        </Panel>
+
+        <Panel title="Resume" description="PDF shown on View resume / Download across the public site.">
+          <ResumeUploadField currentResume={profile.resume} />
         </Panel>
 
         <Panel title="Summary">
