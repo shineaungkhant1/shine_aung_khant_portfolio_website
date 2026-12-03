@@ -76,8 +76,15 @@ export function apiDelete(path: string) {
 }
 
 export async function apiUpload(file: File, kind: "photo" | "certificate") {
+  if (file.size > 5 * 1024 * 1024) {
+    throw new ApiError("File must be 5 MB or smaller", 400);
+  }
+
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const filename = (file as File).name || `${kind}.bin`;
+  const type = file.type || "application/octet-stream";
   const body = new FormData();
-  body.append("file", file);
+  body.append("file", new Blob([bytes], { type }), filename);
   body.append("kind", kind);
 
   let response: Response;
@@ -85,6 +92,7 @@ export async function apiUpload(file: File, kind: "photo" | "certificate") {
     response = await fetch(`${base()}/api/uploads`, {
       method: "POST",
       cache: "no-store",
+      signal: AbortSignal.timeout(60_000),
       headers: { Authorization: await authorization() },
       body,
     });

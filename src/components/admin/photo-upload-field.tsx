@@ -5,10 +5,11 @@ import { fieldClass, hintClass, labelClass } from "@/components/admin/ui";
 
 export function PhotoUploadField({ currentPhoto }: { currentPhoto?: string }) {
   const fallback = "/portrait.jpg";
-  const [preview, setPreview] = useState(currentPhoto || fallback);
+  const initial = currentPhoto && currentPhoto.trim() ? currentPhoto : fallback;
+  const [preview, setPreview] = useState(initial);
 
   useEffect(() => {
-    setPreview(currentPhoto || fallback);
+    setPreview(currentPhoto && currentPhoto.trim() ? currentPhoto : fallback);
   }, [currentPhoto]);
 
   return (
@@ -29,13 +30,23 @@ export function PhotoUploadField({ currentPhoto }: { currentPhoto?: string }) {
             name="photoFile"
             accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
             onChange={(event) => {
-              const next = event.currentTarget.files?.[0];
+              const input = event.currentTarget;
+              const next = input.files?.[0];
               if (!next) {
-                setPreview(currentPhoto || fallback);
+                setPreview(currentPhoto && currentPhoto.trim() ? currentPhoto : fallback);
+                return;
+              }
+              if (next.size > 5 * 1024 * 1024) {
+                input.value = "";
+                setPreview(currentPhoto && currentPhoto.trim() ? currentPhoto : fallback);
+                window.alert("Choose an image under 5 MB.");
                 return;
               }
               const url = URL.createObjectURL(next);
-              setPreview(url);
+              setPreview((previous) => {
+                if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+                return url;
+              });
             }}
           />
           <span className={hintClass}>JPG, PNG, or WebP up to 5 MB. Preview updates before you save.</span>

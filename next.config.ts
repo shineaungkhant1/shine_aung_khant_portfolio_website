@@ -33,6 +33,12 @@ const apiOrigin = (process.env.API_URL ?? "http://localhost:8080").replace(/\/$/
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Profile/certificate uploads go through Server Actions (default limit is 1 MB).
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "6mb",
+    },
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

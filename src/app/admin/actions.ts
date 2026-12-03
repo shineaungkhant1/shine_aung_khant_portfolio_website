@@ -25,6 +25,13 @@ import {
 
 function message(error: unknown) {
   if (error instanceof ApiError) return error.message;
+  if (error instanceof Error) {
+    const text = error.message.toLowerCase();
+    if (text.includes("body") && (text.includes("1mb") || text.includes("limit") || text.includes("large"))) {
+      return "That image is too large. Use a JPG/PNG/WebP under 5 MB.";
+    }
+    return error.message.slice(0, 180);
+  }
   return "Could not save that change.";
 }
 
@@ -68,7 +75,11 @@ function checked(formData: FormData, name: string) {
 
 function file(formData: FormData, name: string) {
   const value = formData.get(name);
-  return value instanceof File && value.size > 0 ? value : null;
+  // Server Actions may return File/Blob across realms where `instanceof File` fails.
+  if (!value || typeof value === "string") return null;
+  const blob = value as Blob;
+  if (typeof blob.size !== "number" || blob.size <= 0) return null;
+  return blob as File;
 }
 
 export async function login(formData: FormData) {
