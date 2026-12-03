@@ -189,9 +189,9 @@ export async function updateProject(formData: FormData) {
   }
 }
 
-export async function toggleProjectActive(formData: FormData) {
-  const slug = text(formData, "slug");
-  await attempt("/admin/projects", async () => {
+export async function toggleProjectActive(slug: string, active: boolean) {
+  if (!(await isAdmin())) return { ok: false as const, error: "Unauthorized" };
+  try {
     const project = await apiGet<ApiProject>(`/api/projects/${slug}`);
     await apiSend(`/api/projects/${slug}`, "PUT", {
       slug: project.slug,
@@ -206,9 +206,13 @@ export async function toggleProjectActive(formData: FormData) {
       appStore: project.appStore ?? "",
       playStore: project.playStore ?? "",
       featured: Boolean(project.featured),
-      active: checked(formData, "active"),
+      active,
     });
-  });
+    refreshPublicSite();
+    return { ok: true as const };
+  } catch (error) {
+    return { ok: false as const, error: message(error) };
+  }
 }
 
 export async function deleteProject(formData: FormData) {
@@ -247,9 +251,9 @@ export async function deleteExperience(formData: FormData) {
   await attempt("/admin/experience", () => apiDelete(`/api/experience/${text(formData, "id")}`));
 }
 
-export async function toggleExperienceActive(formData: FormData) {
-  const id = text(formData, "id");
-  await attempt("/admin/experience", async () => {
+export async function toggleExperienceActive(id: string, active: boolean) {
+  if (!(await isAdmin())) return { ok: false as const, error: "Unauthorized" };
+  try {
     const items = await apiGet<ApiExperience[]>("/api/experience");
     const item = items.find((entry) => String(entry.id) === id);
     if (!item) throw new ApiError("Experience not found", 404);
@@ -259,9 +263,13 @@ export async function toggleExperienceActive(formData: FormData) {
       place: item.place,
       period: item.period,
       points: item.points,
-      active: checked(formData, "active"),
+      active,
     });
-  });
+    refreshPublicSite();
+    return { ok: true as const };
+  } catch (error) {
+    return { ok: false as const, error: message(error) };
+  }
 }
 
 export async function createEducation(formData: FormData) {
@@ -291,9 +299,9 @@ export async function deleteEducation(formData: FormData) {
   await attempt("/admin/education", () => apiDelete(`/api/education/${text(formData, "id")}`));
 }
 
-export async function toggleEducationActive(formData: FormData) {
-  const id = text(formData, "id");
-  await attempt("/admin/education", async () => {
+export async function toggleEducationActive(id: string, active: boolean) {
+  if (!(await isAdmin())) return { ok: false as const, error: "Unauthorized" };
+  try {
     const items = await apiGet<ApiEducation[]>("/api/education");
     const item = items.find((entry) => String(entry.id) === id);
     if (!item) throw new ApiError("Education not found", 404);
@@ -301,9 +309,13 @@ export async function toggleEducationActive(formData: FormData) {
       title: item.title,
       org: item.org,
       period: item.period,
-      active: checked(formData, "active"),
+      active,
     });
-  });
+    refreshPublicSite();
+    return { ok: true as const };
+  } catch (error) {
+    return { ok: false as const, error: message(error) };
+  }
 }
 
 async function certificationHref(formData: FormData) {
@@ -347,16 +359,20 @@ export async function deleteCertification(formData: FormData) {
   await attempt("/admin/certifications", () => apiDelete(`/api/certifications/${text(formData, "id")}`));
 }
 
-export async function toggleCertificationActive(formData: FormData) {
-  const id = text(formData, "id");
-  await attempt("/admin/certifications", async () => {
+export async function toggleCertificationActive(id: string, active: boolean) {
+  if (!(await isAdmin())) return { ok: false as const, error: "Unauthorized" };
+  try {
     const items = await apiGet<ApiCertification[]>("/api/certifications");
     const item = items.find((entry) => String(entry.id) === id);
     if (!item) throw new ApiError("Certification not found", 404);
     await apiSend(`/api/certifications/${id}`, "PUT", {
       title: item.title,
       href: item.href,
-      active: checked(formData, "active"),
+      active,
     });
-  });
+    refreshPublicSite();
+    return { ok: true as const };
+  } catch (error) {
+    return { ok: false as const, error: message(error) };
+  }
 }

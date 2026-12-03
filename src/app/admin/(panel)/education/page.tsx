@@ -6,6 +6,7 @@ import {
 } from "@/app/admin/actions";
 import { ActiveToggle } from "@/components/admin/active-toggle";
 import { SubmitButton } from "@/components/admin/submit-button";
+import { VisibilitySwitch } from "@/components/admin/visibility-switch";
 import {
   EmptyState,
   Notice,
@@ -70,9 +71,7 @@ export default async function EducationAdminPage({
         <EmptyState title="No education yet" body="Add a school or program to show on the about page." />
       ) : (
         <ul className="overflow-hidden rounded-[1.4rem] border border-line bg-card">
-          {items.map((item, index) => {
-            const formId = `education-visibility-${item.id}`;
-            return (
+          {items.map((item, index) => (
               <li
                 key={item.id}
                 className={`${index > 0 ? "border-t border-line" : ""} ${item.active === false ? "opacity-70" : ""}`}
@@ -84,10 +83,10 @@ export default async function EducationAdminPage({
                       {item.org} · {item.period}
                     </p>
                   </div>
-                  <form id={formId} action={toggleEducationActive} className="shrink-0">
-                    <input type="hidden" name="id" value={item.id} />
-                    <ActiveToggle compact form={formId} defaultChecked={item.active !== false} />
-                  </form>
+                  <VisibilitySwitch
+                    active={item.active !== false}
+                    onToggle={toggleEducationActive.bind(null, String(item.id))}
+                  />
                 </div>
                 <details className="border-t border-line">
                   <summary className="cursor-pointer list-none px-5 py-3 text-sm text-clay marker:content-none [&::-webkit-details-marker]:hidden">
@@ -124,8 +123,7 @@ export default async function EducationAdminPage({
                   </div>
                 </details>
               </li>
-            );
-          })}
+          ))}
         </ul>
       )}
     </div>

@@ -6,6 +6,7 @@ import {
 } from "@/app/admin/actions";
 import { ActiveToggle } from "@/components/admin/active-toggle";
 import { SubmitButton } from "@/components/admin/submit-button";
+import { VisibilitySwitch } from "@/components/admin/visibility-switch";
 import {
   EmptyState,
   Notice,
@@ -93,7 +94,6 @@ export default async function CertificationsAdminPage({
       ) : (
         <ul className="overflow-hidden rounded-[1.4rem] border border-line bg-card">
           {items.map((item, index) => {
-            const formId = `cert-visibility-${item.id}`;
             const kind = certificateKind(item.href);
             return (
               <li
@@ -117,10 +117,10 @@ export default async function CertificationsAdminPage({
                       Open current
                     </a>
                   </div>
-                  <form id={formId} action={toggleCertificationActive} className="shrink-0">
-                    <input type="hidden" name="id" value={item.id} />
-                    <ActiveToggle compact form={formId} defaultChecked={item.active !== false} />
-                  </form>
+                  <VisibilitySwitch
+                    active={item.active !== false}
+                    onToggle={toggleCertificationActive.bind(null, String(item.id))}
+                  />
                 </div>
                 <details className="border-t border-line">
                   <summary className="cursor-pointer list-none px-5 py-3 text-sm text-clay marker:content-none [&::-webkit-details-marker]:hidden">

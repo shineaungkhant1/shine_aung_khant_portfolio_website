@@ -6,6 +6,7 @@ import {
 } from "@/app/admin/actions";
 import { ActiveToggle } from "@/components/admin/active-toggle";
 import { SubmitButton } from "@/components/admin/submit-button";
+import { VisibilitySwitch } from "@/components/admin/visibility-switch";
 import {
   EmptyState,
   Notice,
@@ -99,9 +100,7 @@ export default async function ExperienceAdminPage({
         <EmptyState title="No experience yet" body="Add your first role to fill the about page career section." />
       ) : (
         <ul className="overflow-hidden rounded-[1.4rem] border border-line bg-card">
-          {items.map((item, index) => {
-            const formId = `experience-visibility-${item.id}`;
-            return (
+          {items.map((item, index) => (
               <li
                 key={item.id}
                 className={`${index > 0 ? "border-t border-line" : ""} ${item.active === false ? "opacity-70" : ""}`}
@@ -113,10 +112,10 @@ export default async function ExperienceAdminPage({
                       {item.org} · {item.place} · {item.period}
                     </p>
                   </div>
-                  <form id={formId} action={toggleExperienceActive} className="shrink-0">
-                    <input type="hidden" name="id" value={item.id} />
-                    <ActiveToggle compact form={formId} defaultChecked={item.active !== false} />
-                  </form>
+                  <VisibilitySwitch
+                    active={item.active !== false}
+                    onToggle={toggleExperienceActive.bind(null, String(item.id))}
+                  />
                 </div>
                 <details className="border-t border-line">
                   <summary className="cursor-pointer list-none px-5 py-3 text-sm text-clay marker:content-none [&::-webkit-details-marker]:hidden">
@@ -140,8 +139,7 @@ export default async function ExperienceAdminPage({
                   </div>
                 </details>
               </li>
-            );
-          })}
+          ))}
         </ul>
       )}
     </div>
