@@ -27,13 +27,18 @@ async function authorization() {
   return `Bearer ${access}`;
 }
 
-async function request<T>(path: string, init?: RequestInit, authenticated = true): Promise<T> {
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  authenticated = true,
+  timeoutMs = 15_000,
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`${base()}${path}`, {
       ...init,
       cache: "no-store",
-      signal: init?.signal ?? AbortSignal.timeout(8_000),
+      signal: init?.signal ?? AbortSignal.timeout(timeoutMs),
       headers: {
         ...(authenticated ? { Authorization: await authorization() } : {}),
         ...(init?.body ? { "Content-Type": "application/json" } : {}),
@@ -60,8 +65,10 @@ export function apiSend<T>(path: string, method: "POST" | "PUT", body: unknown) 
   return request<T>(path, { method, body: JSON.stringify(body) });
 }
 
-export function apiPublic<T>(path: string, method: "POST", body: unknown) {
-  return request<T>(path, { method, body: JSON.stringify(body) }, false);
+export function apiPublic<T>(path: string, method: "POST", body: unknown, timeoutMs = 15_000) {
+  // Login must tolerate Render cold starts (often 30–60s on free tier).
+  const wait = path.includes("/api/auth/login") ? Math.max(timeoutMs, 55_000) : timeoutMs;
+  return request<T>(path, { method, body: JSON.stringify(body) }, false, wait);
 }
 
 export function apiDelete(path: string) {

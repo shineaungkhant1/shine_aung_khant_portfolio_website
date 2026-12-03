@@ -12,7 +12,7 @@ function loginError(error: string) {
     return "Too many attempts from this network. Wait about 15 minutes, then try again.";
   }
   if (error === "api") {
-    return "The API is still starting or unreachable. Wait a minute and try again.";
+    return "The API is waking up (Render cold start). Wait 1–2 minutes, refresh this page, then try again.";
   }
   if (error === "config") return "Sign-in is not configured.";
   if (error === "session") return "This account is signed in on another device.";
@@ -23,6 +23,9 @@ export const metadata: Metadata = {
   title: "Admin login",
   robots: { index: false, follow: false },
 };
+
+/** Allow enough time for Render free-tier cold starts during login. */
+export const maxDuration = 60;
 
 export default async function LoginPage({
   searchParams,
