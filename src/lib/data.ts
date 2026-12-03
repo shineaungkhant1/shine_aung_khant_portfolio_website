@@ -17,7 +17,7 @@ export type Profile = {
 
 export const profile = {
   name: "Shine Aung Khant",
-  role: "Flutter developer",
+  role: "Flutter Developer",
   location: "Ho Chi Minh City",
   origin: "Yangon, Myanmar",
   email: "shineaungkhant1@gmail.com",
@@ -28,7 +28,7 @@ export const profile = {
   github: "https://github.com/shineaungkhant1",
   resume: "/Shine-Aung-Khant-Resume.pdf",
   summary:
-    "Mid-level Flutter developer shipping Android and iOS apps for streaming, commerce, and education. I use Clean Architecture and BLoC, and I tune playback, images, and startup so the apps stay usable on low-end phones.",
+    "Flutter Developer shipping production Android and iOS apps across streaming, education, commerce, and delivery. I build with Clean Architecture and BLoC—from video playback and Android TV to campus learning platforms and realtime order flows—and optimize startup, images, and media for reliable performance on low-end devices.",
 } satisfies Profile;
 
 export type Category =
