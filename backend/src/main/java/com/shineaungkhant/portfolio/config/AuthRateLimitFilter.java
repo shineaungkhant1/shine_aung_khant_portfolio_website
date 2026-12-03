@@ -54,6 +54,14 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
       return false;
     }
     String method = request.getMethod();
-    return !"GET".equals(method) && !"HEAD".equals(method) && !"OPTIONS".equals(method);
+    if ("OPTIONS".equals(method)) {
+      return false;
+    }
+    if ("POST".equals(method) && "/api/auth/login".equals(uri)) {
+      return true;
+    }
+    // Count credentialed GETs/HEADs too so Basic/Bearer guessing cannot bypass lockout.
+    String authorization = request.getHeader("Authorization");
+    return authorization != null && !authorization.isBlank();
   }
 }

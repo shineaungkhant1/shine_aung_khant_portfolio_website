@@ -2,6 +2,7 @@ package com.shineaungkhant.portfolio.certification;
 
 import com.shineaungkhant.portfolio.common.AdminAccess;
 import com.shineaungkhant.portfolio.common.NotFoundException;
+import com.shineaungkhant.portfolio.storage.FileStorageService;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,9 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class CertificationService {
 
   private final CertificationRepository certifications;
+  private final FileStorageService storage;
 
-  public CertificationService(CertificationRepository certifications) {
+  public CertificationService(CertificationRepository certifications, FileStorageService storage) {
     this.certifications = certifications;
+    this.storage = storage;
   }
 
   @Transactional(readOnly = true)
@@ -33,15 +36,20 @@ public class CertificationService {
   @Transactional
   public Certification update(Long id, CertificationRequest request) {
     Certification certification = certifications.findById(id).orElseThrow(() -> new NotFoundException("Certification not found"));
+    String previousHref = certification.getHref();
     certification.apply(request);
-    return certifications.save(certification);
+    Certification saved = certifications.save(certification);
+    if (previousHref != null && !previousHref.equals(saved.getHref())) {
+      storage.deleteManaged(previousHref);
+    }
+    return saved;
   }
 
   @Transactional
   public void delete(Long id) {
-    if (!certifications.existsById(id)) {
-      throw new NotFoundException("Certification not found");
-    }
-    certifications.deleteById(id);
+    Certification certification = certifications.findById(id).orElseThrow(() -> new NotFoundException("Certification not found"));
+    String href = certification.getHref();
+    certifications.delete(certification);
+    storage.deleteManaged(href);
   }
 }

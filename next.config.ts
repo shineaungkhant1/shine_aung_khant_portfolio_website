@@ -32,6 +32,7 @@ const securityHeaders = [
 const apiOrigin = (process.env.API_URL ?? "http://localhost:8080").replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -28,10 +28,14 @@ class AdminAuditInterceptor implements HandlerInterceptor {
       case "DELETE" -> "delete";
       default -> null;
     };
-    if (action == null || request.getRequestURI() == null || !request.getRequestURI().startsWith("/api/")) {
+    String uri = request.getRequestURI();
+    if (action == null || uri == null || !uri.startsWith("/api/")) {
       return;
     }
-    String resource = request.getRequestURI().startsWith("/api/sessions") ? "/api/sessions" : request.getRequestURI();
+    if (uri.startsWith("/api/auth/") || "/api/analytics/pageview".equals(uri)) {
+      return;
+    }
+    String resource = uri.startsWith("/api/sessions") ? "/api/sessions" : uri;
     try {
       audit.record(action, resource);
     } catch (RuntimeException failure) {

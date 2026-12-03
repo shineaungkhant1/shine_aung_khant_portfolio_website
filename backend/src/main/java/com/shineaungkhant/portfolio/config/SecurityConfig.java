@@ -23,8 +23,12 @@ import org.springframework.security.web.authentication.www.BasicAuthenticationFi
 @EnableWebSecurity
 public class SecurityConfig {
 
+  private final boolean testing;
+  private final boolean production;
+
   public SecurityConfig(Environment environment, AdminProperties admin) {
-    boolean production = Arrays.asList(environment.getActiveProfiles()).contains("prod");
+    this.production = Arrays.asList(environment.getActiveProfiles()).contains("prod");
+    this.testing = Arrays.asList(environment.getActiveProfiles()).contains("test");
     AdminPasswordPolicy.check(production, hosted(), admin.password());
   }
 
@@ -52,9 +56,12 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
             .requestMatchers("/api/**").authenticated()
             .anyRequest().permitAll())
-        .httpBasic(Customizer.withDefaults())
+        // HTTP Basic is test-only. Production admin auth is Bearer session tokens.
+        .httpBasic(testing ? Customizer.withDefaults() : httpBasic -> httpBasic.disable())
         .addFilterBefore(new BearerTokenFilter(tokens, sessions), BasicAuthenticationFilter.class)
         .addFilterBefore(new AuthRateLimitFilter(new AuthRateLimiter()), BasicAuthenticationFilter.class)
+        .addFilterBefore(new PageviewRateLimitFilter(new PageviewRateLimiter()), BasicAuthenticationFilter.class)
+        .addFilterAfter(new SecurityHeadersFilter(production), BasicAuthenticationFilter.class)
         .build();
   }
 

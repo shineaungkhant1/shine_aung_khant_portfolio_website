@@ -1,6 +1,7 @@
 package com.shineaungkhant.portfolio.profile;
 
 import com.shineaungkhant.portfolio.common.NotFoundException;
+import com.shineaungkhant.portfolio.storage.FileStorageService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -8,9 +9,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProfileService {
 
   private final ProfileRepository profiles;
+  private final FileStorageService storage;
 
-  public ProfileService(ProfileRepository profiles) {
+  public ProfileService(ProfileRepository profiles, FileStorageService storage) {
     this.profiles = profiles;
+    this.storage = storage;
   }
 
   @Transactional(readOnly = true)
@@ -21,7 +24,12 @@ public class ProfileService {
   @Transactional
   public Profile save(ProfileRequest request) {
     Profile profile = profiles.findAll().stream().findFirst().orElseGet(Profile::new);
+    String previousPhoto = profile.getPhoto();
     profile.apply(request);
-    return profiles.save(profile);
+    Profile saved = profiles.save(profile);
+    if (previousPhoto != null && !previousPhoto.equals(saved.getPhoto())) {
+      storage.deleteManaged(previousPhoto);
+    }
+    return saved;
   }
 }

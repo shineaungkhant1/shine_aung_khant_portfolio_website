@@ -117,6 +117,9 @@ public class AnalyticsService {
     if (lower.startsWith("/admin") || lower.startsWith("/api")) {
       return null;
     }
+    if (path.contains("..") || path.contains("//") || path.contains("://") || path.indexOf('\\') >= 0) {
+      return null;
+    }
     if (!PATH_PATTERN.matcher(path).matches()) {
       return null;
     }

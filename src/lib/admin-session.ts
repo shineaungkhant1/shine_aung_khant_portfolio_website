@@ -30,16 +30,30 @@ export function accessExpired(token: string | undefined, skewMs = 60_000) {
   }
 }
 
+function looksLikeJwt(token: string | null | undefined) {
+  return Boolean(token && token.split(".").length === 3 && token.length > 40);
+}
+
 export async function readAccessToken() {
+  const cookie = (await cookies()).get(ACCESS_COOKIE)?.value ?? null;
+  if (cookie && !accessExpired(cookie, 0)) {
+    return cookie;
+  }
+  // Middleware may forward a freshly rotated access token on the same request.
   const forwarded = (await headers()).get("x-portfolio-access");
-  if (forwarded) return forwarded;
-  return (await cookies()).get(ACCESS_COOKIE)?.value ?? null;
+  if (looksLikeJwt(forwarded)) {
+    return forwarded;
+  }
+  return cookie;
 }
 
 export async function readRefreshToken() {
+  const cookie = (await cookies()).get(REFRESH_COOKIE)?.value ?? null;
+  if (cookie) {
+    return cookie;
+  }
   const forwarded = (await headers()).get("x-portfolio-refresh");
-  if (forwarded) return forwarded;
-  return (await cookies()).get(REFRESH_COOKIE)?.value ?? null;
+  return looksLikeJwt(forwarded) ? forwarded : null;
 }
 
 export async function readDeviceId() {
@@ -55,7 +69,7 @@ function apiBase() {
 export async function isAdmin() {
   const access = await readAccessToken();
   if (!access || accessExpired(access, 0)) {
-    return Boolean(await readRefreshToken());
+    return false;
   }
   try {
     const response = await fetch(`${apiBase()}/api/auth/session`, {

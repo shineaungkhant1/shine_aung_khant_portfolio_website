@@ -33,8 +33,13 @@ export async function middleware(request: NextRequest) {
   const access = request.cookies.get(ACCESS)?.value;
   const refresh = request.cookies.get(REFRESH)?.value;
   const deviceId = request.cookies.get(DEVICE)?.value;
-  if (!expired(access) || !refresh || !deviceId) {
+
+  if (!expired(access)) {
     return NextResponse.next();
+  }
+
+  if (!refresh || !deviceId) {
+    return signedOut(request);
   }
 
   try {
@@ -72,7 +77,7 @@ export async function middleware(request: NextRequest) {
     });
     return response;
   } catch {
-    return NextResponse.next();
+    return signedOut(request);
   }
 }
 
