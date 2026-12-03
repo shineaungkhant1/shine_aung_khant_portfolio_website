@@ -33,30 +33,39 @@ export default async function AdminHomePage() {
     ]);
 
     const featured = projects.filter((project) => project.featured).length;
+    const hiddenProjects = projects.filter((project) => project.active === false).length;
+    const hiddenExperience = experience.filter((item) => item.active === false).length;
+    const hiddenEducation = education.filter((item) => item.active === false).length;
+    const hiddenCerts = certifications.filter((item) => item.active === false).length;
     const cards = [
       {
         href: "/admin/projects",
         label: "Projects",
         count: projects.length,
-        detail: featured ? `${featured} featured on the home page` : "None featured yet",
+        detail: [
+          featured ? `${featured} featured` : "None featured",
+          hiddenProjects ? `${hiddenProjects} hidden` : null,
+        ]
+          .filter(Boolean)
+          .join(" · "),
       },
       {
         href: "/admin/experience",
         label: "Experience",
         count: experience.length,
-        detail: "Roles and work history",
+        detail: hiddenExperience ? `${hiddenExperience} hidden from the site` : "Roles and work history",
       },
       {
         href: "/admin/education",
         label: "Education",
         count: education.length,
-        detail: "Schools and programs",
+        detail: hiddenEducation ? `${hiddenEducation} hidden from the site` : "Schools and programs",
       },
       {
         href: "/admin/certifications",
         label: "Certificates",
         count: certifications.length,
-        detail: "Links visitors can open",
+        detail: hiddenCerts ? `${hiddenCerts} hidden from the site` : "Files and links visitors can open",
       },
     ];
 
@@ -64,7 +73,7 @@ export default async function AdminHomePage() {
       <div className="grid gap-8">
         <PageHeader
           title="Overview"
-          description="Edit the content that powers the public portfolio. Changes save to the API and show on the site after the next refresh."
+          description="Edit the content that powers the public portfolio. Saves refresh the live site right away."
           actions={
             <>
               <Link href="/admin/projects/new" className={primaryClass}>

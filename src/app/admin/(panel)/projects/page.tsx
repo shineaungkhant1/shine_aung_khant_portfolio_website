@@ -20,11 +20,17 @@ export default async function ProjectsAdminPage({
     redirectOnApiError(error);
   }
 
+  const hidden = projects.filter((project) => project.active === false).length;
+
   return (
     <div className="grid gap-6">
       <PageHeader
         title="Projects"
-        description="Manage case studies and which ones appear on the public site."
+        description={
+          hidden
+            ? `${projects.length} total · ${hidden} hidden from the public site`
+            : "Manage case studies and which ones appear on the public site."
+        }
         actions={
           <Link href="/admin/projects/new" className={primaryClass}>
             New project
@@ -50,9 +56,9 @@ export default async function ProjectsAdminPage({
             return (
               <li
                 key={project.slug}
-                className={`grid gap-4 px-5 py-4 transition hover:bg-[color-mix(in_srgb,var(--ink)_4%,transparent)] sm:grid-cols-[1fr_auto_auto] sm:items-center ${
+                className={`flex flex-col gap-3 px-5 py-4 transition hover:bg-[color-mix(in_srgb,var(--ink)_4%,transparent)] sm:flex-row sm:items-center sm:justify-between ${
                   index > 0 ? "border-t border-line" : ""
-                }`}
+                } ${project.active === false ? "opacity-70" : ""}`}
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -62,28 +68,24 @@ export default async function ProjectsAdminPage({
                         Featured
                       </span>
                     ) : null}
-                    {project.active === false ? (
-                      <span className="rounded-full bg-[color-mix(in_srgb,var(--ink)_8%,transparent)] px-2.5 py-0.5 text-xs text-muted">
-                        Hidden
-                      </span>
-                    ) : null}
                   </div>
                   <p className="mt-1 truncate text-sm text-muted">
                     {project.category} · {project.org} · {project.period}
                   </p>
                 </div>
 
-                <form id={formId} action={toggleProjectActive} className="min-w-[14rem]">
-                  <input type="hidden" name="slug" value={project.slug} />
-                  <ActiveToggle form={formId} defaultChecked={project.active !== false} />
-                </form>
-
-                <Link
-                  href={`/admin/projects/${project.slug}`}
-                  className="shrink-0 rounded-full px-3 py-2 text-sm text-clay transition hover:bg-[color-mix(in_srgb,var(--clay)_10%,transparent)]"
-                >
-                  Edit
-                </Link>
+                <div className="flex items-center justify-between gap-4 sm:justify-end">
+                  <form id={formId} action={toggleProjectActive}>
+                    <input type="hidden" name="slug" value={project.slug} />
+                    <ActiveToggle compact form={formId} defaultChecked={project.active !== false} />
+                  </form>
+                  <Link
+                    href={`/admin/projects/${project.slug}`}
+                    className="shrink-0 rounded-full px-3 py-2 text-sm text-clay transition hover:bg-[color-mix(in_srgb,var(--clay)_10%,transparent)]"
+                  >
+                    Edit
+                  </Link>
+                </div>
               </li>
             );
           })}

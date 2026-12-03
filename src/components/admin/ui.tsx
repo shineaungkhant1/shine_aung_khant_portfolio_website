@@ -1,28 +1,6 @@
 import Link from "next/link";
 
-export function Notice({ saved, error }: { saved?: string; error?: string }) {
-  if (error) {
-    return (
-      <p
-        role="alert"
-        className="rounded-2xl border border-clay/35 bg-[color-mix(in_srgb,var(--clay)_10%,var(--card))] px-4 py-3 text-sm text-clay"
-      >
-        {error}
-      </p>
-    );
-  }
-  if (saved) {
-    return (
-      <p
-        role="status"
-        className="rounded-2xl border border-moss/35 bg-[color-mix(in_srgb,var(--moss)_10%,var(--card))] px-4 py-3 text-sm text-moss"
-      >
-        Saved. The public site cache was refreshed.
-      </p>
-    );
-  }
-  return null;
-}
+export { Notice } from "@/components/admin/notice";
 
 export function PageHeader({
   eyebrow = "Admin",

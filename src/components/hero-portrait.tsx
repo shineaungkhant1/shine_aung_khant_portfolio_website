@@ -6,9 +6,11 @@ import { useEffect, useRef } from "react";
 export function HeroPortrait({
   src = "/portrait.jpg",
   alt = "Portrait of Shine Aung Khant",
+  caption,
 }: {
   src?: string;
   alt?: string;
+  caption?: string;
 }) {
   const frame = useRef<HTMLDivElement>(null);
   const unoptimized = src.startsWith("/uploads/");
@@ -50,9 +52,7 @@ export function HeroPortrait({
           className="object-cover object-[center_15%]"
         />
       </div>
-      <figcaption className="mt-3 text-sm text-muted">
-        Mid Flutter Developer at AXRA Tech. Studying BSc Computer Science.
-      </figcaption>
+      {caption ? <figcaption className="mt-3 text-sm text-muted">{caption}</figcaption> : null}
     </figure>
   );
 }

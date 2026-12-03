@@ -4,10 +4,19 @@ import { DownloadIcon } from "@/components/icons";
 import { skillGroups } from "@/lib/data";
 import { getCertifications, getEducation, getExperience, getProfile } from "@/lib/content";
 
+export const revalidate = 30;
+
 export const metadata: Metadata = {
   title: "About",
   description: "Experience, education, and skills of Flutter developer Shine Aung Khant.",
 };
+
+function certificateHint(href: string) {
+  if (href.toLowerCase().endsWith(".pdf")) return "PDF";
+  if (/\.(png|jpe?g|webp)$/i.test(href)) return "Image";
+  if (href.startsWith("/uploads/")) return "File";
+  return null;
+}
 
 export default async function AboutPage() {
   const [profile, experience, education, certifications] = await Promise.all([
@@ -34,7 +43,7 @@ export default async function AboutPage() {
         </a>
         <div className="enter enter-3 mt-8 grid gap-8 text-lg leading-relaxed text-muted md:grid-cols-2">
           <p>
-            I am {profile.name}, a Flutter developer from {profile.origin}, currently based in{" "}
+            I am {profile.name}, a {profile.role.toLowerCase()} from {profile.origin}, currently based in{" "}
             {profile.location}. At AXRA Tech I ship streaming and commerce apps. Before that I built
             the learning apps students at Strategy First actually open: campus tools, KG–12 lessons,
             and a lighter version for phones with little RAM.
@@ -47,57 +56,73 @@ export default async function AboutPage() {
 
         <section className="reveal mt-16">
           <h2 className="font-serif text-3xl tracking-tight">Experience</h2>
-          <ol className="mt-6 divide-y divide-line border-y border-line">
-            {experience.map((job) => (
-              <li key={`${job.org}-${job.period}`} className="reveal grid gap-3 py-7 sm:gap-4 lg:grid-cols-[16rem_1fr]">
-                <div>
-                  <p className="font-medium">{job.role}</p>
-                  <p className="mt-1 text-muted">
-                    {job.org} · {job.place}
-                  </p>
-                  <p className="mt-1 text-sm text-muted">{job.period}</p>
-                </div>
-                <ul className="grid gap-2 text-muted">
-                  {job.points.map((point) => (
-                    <li key={point}>{point}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ol>
+          {experience.length === 0 ? (
+            <p className="mt-6 text-muted">Experience will appear here soon.</p>
+          ) : (
+            <ol className="mt-6 divide-y divide-line border-y border-line">
+              {experience.map((job) => (
+                <li key={`${job.org}-${job.period}`} className="reveal grid gap-3 py-7 sm:gap-4 lg:grid-cols-[16rem_1fr]">
+                  <div>
+                    <p className="font-medium">{job.role}</p>
+                    <p className="mt-1 text-muted">
+                      {job.org} · {job.place}
+                    </p>
+                    <p className="mt-1 text-sm text-muted">{job.period}</p>
+                  </div>
+                  <ul className="grid gap-2 text-muted">
+                    {job.points.map((point) => (
+                      <li key={point}>{point}</li>
+                    ))}
+                  </ul>
+                </li>
+              ))}
+            </ol>
+          )}
         </section>
 
         <section className="reveal mt-16 grid gap-12 md:grid-cols-2">
           <div>
             <h2 className="font-serif text-3xl tracking-tight">Education</h2>
-            <ul className="mt-5 grid gap-5">
-              {education.map((item) => (
-                <li key={item.title}>
-                  <p className="font-medium">{item.title}</p>
-                  <p className="text-muted">{item.org}</p>
-                  <p className="text-sm text-muted">{item.period}</p>
-                </li>
-              ))}
-            </ul>
+            {education.length === 0 ? (
+              <p className="mt-5 text-muted">Education will appear here soon.</p>
+            ) : (
+              <ul className="mt-5 grid gap-5">
+                {education.map((item) => (
+                  <li key={item.title}>
+                    <p className="font-medium">{item.title}</p>
+                    <p className="text-muted">{item.org}</p>
+                    <p className="text-sm text-muted">{item.period}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
           <div>
             <h2 className="font-serif text-3xl tracking-tight">Certificates</h2>
-            <ul className="mt-5 grid gap-3 text-muted">
-              {certifications.map((item) => {
-                const external = item.href.startsWith("http");
-                return (
-                  <li key={`${item.title}-${item.href}`}>
-                    <a
-                      href={item.href}
-                      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
-                      className="nav-link text-ink hover:text-clay"
-                    >
-                      {item.title}
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
+            {certifications.length === 0 ? (
+              <p className="mt-5 text-muted">Certificates will appear here soon.</p>
+            ) : (
+              <ul className="mt-5 grid gap-3">
+                {certifications.map((item) => {
+                  const external = item.href.startsWith("http");
+                  const hint = certificateHint(item.href);
+                  return (
+                    <li key={`${item.title}-${item.href}`}>
+                      <a
+                        href={item.href}
+                        {...(external || item.href.toLowerCase().endsWith(".pdf")
+                          ? { target: "_blank", rel: "noreferrer" }
+                          : {})}
+                        className="nav-link inline-flex flex-wrap items-baseline gap-2 text-ink hover:text-clay"
+                      >
+                        <span>{item.title}</span>
+                        {hint ? <span className="text-xs tracking-[0.12em] text-muted uppercase">{hint}</span> : null}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
         </section>
 

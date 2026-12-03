@@ -9,8 +9,10 @@ import { getProfile, getProjects } from "@/lib/content";
 export default async function HomePage() {
   const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
   const featured = projects.filter((project) => project.featured && project.active !== false);
+  const selected = featured.length > 0 ? featured : projects.slice(0, 4);
   const onAStore = projects.filter((project) => project.appStore || project.playStore).length;
   const portrait = profile.photo || "/portrait.jpg";
+  const portraitCaption = `${profile.role} · ${profile.location}`;
 
   return (
     <>
@@ -52,7 +54,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="enter enter-4">
-          <HeroPortrait src={portrait} alt={`Portrait of ${profile.name}`} />
+          <HeroPortrait src={portrait} alt={`Portrait of ${profile.name}`} caption={portraitCaption} />
         </div>
       </HeroScroll>
 
@@ -68,13 +70,17 @@ export default async function HomePage() {
               <ArrowIcon />
             </Link>
           </div>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
-            {featured.map((project, index) => (
-              <li key={project.slug} className={`reveal ${index === 0 ? "sm:col-span-2" : ""}`}>
-                <ProjectCard project={project} featured={index === 0} />
-              </li>
-            ))}
-          </ul>
+          {selected.length === 0 ? (
+            <p className="mt-8 text-muted">Projects will appear here once they are published.</p>
+          ) : (
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+              {selected.map((project, index) => (
+                <li key={project.slug} className={`reveal ${index === 0 ? "sm:col-span-2" : ""}`}>
+                  <ProjectCard project={project} featured={index === 0} />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 

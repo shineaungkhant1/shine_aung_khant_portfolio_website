@@ -18,6 +18,8 @@ export function WorkBrowser({ projects }: { projects: Project[] }) {
           <div className="no-scrollbar flex flex-1 gap-2 overflow-x-auto" role="tablist" aria-label="Filter projects">
             {categories.map((category) => {
               const selected = filter === category;
+              const count =
+                category === "All" ? projects.length : projects.filter((project) => project.category === category).length;
               return (
                 <button
                   key={category}
@@ -30,6 +32,7 @@ export function WorkBrowser({ projects }: { projects: Project[] }) {
                   }`}
                 >
                   {category}
+                  <span className={`ml-1.5 tabular-nums ${selected ? "text-paper/70" : "text-muted"}`}>{count}</span>
                 </button>
               );
             })}
@@ -37,13 +40,30 @@ export function WorkBrowser({ projects }: { projects: Project[] }) {
           <p className="shrink-0 text-sm text-muted tabular-nums">{visible.length}</p>
         </div>
       </div>
-      <ul key={filter} className="page-enter mt-6 grid gap-4 lg:grid-cols-2">
-        {visible.map((project, index) => (
-          <li key={project.slug} className="reveal">
-            <ProjectCard project={project} index={index + 1} />
-          </li>
-        ))}
-      </ul>
+
+      {projects.length === 0 ? (
+        <p className="mt-10 text-muted">No projects are published yet.</p>
+      ) : visible.length === 0 ? (
+        <div className="mt-10 rounded-[1.4rem] border border-dashed border-line px-5 py-10 text-center">
+          <p className="font-medium">No {filter.toLowerCase()} projects</p>
+          <p className="mt-2 text-sm text-muted">Try another category, or switch back to All.</p>
+          <button
+            type="button"
+            onClick={() => setFilter("All")}
+            className="press mt-5 inline-flex h-10 items-center rounded-full border border-line px-4 text-sm hover:border-ink"
+          >
+            Show all projects
+          </button>
+        </div>
+      ) : (
+        <ul key={filter} className="page-enter mt-6 grid gap-4 lg:grid-cols-2">
+          {visible.map((project, index) => (
+            <li key={project.slug} className="reveal">
+              <ProjectCard project={project} index={index + 1} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

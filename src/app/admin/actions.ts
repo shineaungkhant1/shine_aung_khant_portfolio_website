@@ -12,7 +12,18 @@ import {
   isAdmin,
 } from "@/lib/admin-session";
 import { loginAllowed, recordLoginFailure, recordLoginSuccess } from "@/lib/login-guard";
-import { ApiError, apiDelete, apiGet, apiPublic, apiSend, apiUpload, type ApiProject } from "@/lib/portfolio-api";
+import {
+  ApiError,
+  apiDelete,
+  apiGet,
+  apiPublic,
+  apiSend,
+  apiUpload,
+  type ApiCertification,
+  type ApiEducation,
+  type ApiExperience,
+  type ApiProject,
+} from "@/lib/portfolio-api";
 
 async function loginClientKey() {
   const headerStore = await headers();
@@ -236,6 +247,23 @@ export async function deleteExperience(formData: FormData) {
   await attempt("/admin/experience", () => apiDelete(`/api/experience/${text(formData, "id")}`));
 }
 
+export async function toggleExperienceActive(formData: FormData) {
+  const id = text(formData, "id");
+  await attempt("/admin/experience", async () => {
+    const items = await apiGet<ApiExperience[]>("/api/experience");
+    const item = items.find((entry) => String(entry.id) === id);
+    if (!item) throw new ApiError("Experience not found", 404);
+    await apiSend(`/api/experience/${id}`, "PUT", {
+      role: item.role,
+      org: item.org,
+      place: item.place,
+      period: item.period,
+      points: item.points,
+      active: checked(formData, "active"),
+    });
+  });
+}
+
 export async function createEducation(formData: FormData) {
   await attempt("/admin/education", () =>
     apiSend("/api/education", "POST", {
@@ -261,6 +289,21 @@ export async function updateEducation(formData: FormData) {
 
 export async function deleteEducation(formData: FormData) {
   await attempt("/admin/education", () => apiDelete(`/api/education/${text(formData, "id")}`));
+}
+
+export async function toggleEducationActive(formData: FormData) {
+  const id = text(formData, "id");
+  await attempt("/admin/education", async () => {
+    const items = await apiGet<ApiEducation[]>("/api/education");
+    const item = items.find((entry) => String(entry.id) === id);
+    if (!item) throw new ApiError("Education not found", 404);
+    await apiSend(`/api/education/${id}`, "PUT", {
+      title: item.title,
+      org: item.org,
+      period: item.period,
+      active: checked(formData, "active"),
+    });
+  });
 }
 
 async function certificationHref(formData: FormData) {
@@ -302,4 +345,18 @@ export async function updateCertification(formData: FormData) {
 
 export async function deleteCertification(formData: FormData) {
   await attempt("/admin/certifications", () => apiDelete(`/api/certifications/${text(formData, "id")}`));
+}
+
+export async function toggleCertificationActive(formData: FormData) {
+  const id = text(formData, "id");
+  await attempt("/admin/certifications", async () => {
+    const items = await apiGet<ApiCertification[]>("/api/certifications");
+    const item = items.find((entry) => String(entry.id) === id);
+    if (!item) throw new ApiError("Certification not found", 404);
+    await apiSend(`/api/certifications/${id}`, "PUT", {
+      title: item.title,
+      href: item.href,
+      active: checked(formData, "active"),
+    });
+  });
 }
