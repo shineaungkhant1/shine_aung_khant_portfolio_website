@@ -73,6 +73,9 @@ public class Project {
   @Column(nullable = false)
   private boolean featured;
 
+  @Column(nullable = false, columnDefinition = "boolean not null default true")
+  private boolean active = true;
+
   @Column(nullable = false)
   private int sortOrder;
 
@@ -128,6 +131,10 @@ public class Project {
     return featured;
   }
 
+  public boolean isActive() {
+    return active;
+  }
+
   public int getSortOrder() {
     return sortOrder;
   }
@@ -153,5 +160,6 @@ public class Project {
     appStore = Links.optionalHttps(request.appStore());
     playStore = Links.optionalHttps(request.playStore());
     featured = Boolean.TRUE.equals(request.featured());
+    active = request.active() == null || Boolean.TRUE.equals(request.active());
   }
 }

@@ -8,8 +8,9 @@ import { getProfile, getProjects } from "@/lib/content";
 
 export default async function HomePage() {
   const [profile, projects] = await Promise.all([getProfile(), getProjects()]);
-  const featured = projects.filter((project) => project.featured);
+  const featured = projects.filter((project) => project.featured && project.active !== false);
   const onAStore = projects.filter((project) => project.appStore || project.playStore).length;
+  const portrait = profile.photo || "/portrait.jpg";
 
   return (
     <>
@@ -51,7 +52,7 @@ export default async function HomePage() {
           </div>
         </div>
         <div className="enter enter-4">
-          <HeroPortrait />
+          <HeroPortrait src={portrait} alt={`Portrait of ${profile.name}`} />
         </div>
       </HeroScroll>
 

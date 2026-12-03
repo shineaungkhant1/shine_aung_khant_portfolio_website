@@ -50,6 +50,9 @@ public class Profile {
   @Column(nullable = false)
   private String resume;
 
+  @Column(length = 400)
+  private String photo;
+
   @Column(nullable = false, length = 2000)
   private String summary;
 
@@ -101,6 +104,10 @@ public class Profile {
     return resume;
   }
 
+  public String getPhoto() {
+    return photo;
+  }
+
   public String getSummary() {
     return summary;
   }
@@ -117,6 +124,7 @@ public class Profile {
     linkedin = Links.https(request.linkedin());
     github = Links.https(request.github());
     resume = Links.resume(request.resume());
+    photo = Links.optionalSitePathOrHttps(request.photo());
     summary = Clean.required(request.summary());
   }
 }

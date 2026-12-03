@@ -25,8 +25,18 @@ async function readOr<T>(path: string, fallback: T): Promise<T> {
   }
 }
 
+function visible<T extends { active?: boolean }>(items: T[]) {
+  return items.filter((item) => item.active !== false);
+}
+
 export const getProfile = cache(() => readOr<Profile>("/api/profile", staticProfile));
-export const getProjects = cache(() => readOr<Project[]>("/api/projects", staticProjects));
-export const getExperience = cache(() => readOr<ExperienceItem[]>("/api/experience", staticExperience));
-export const getEducation = cache(() => readOr<EducationItem[]>("/api/education", staticEducation));
-export const getCertifications = cache(() => readOr<CertificationItem[]>("/api/certifications", staticCertifications));
+export const getProjects = cache(async () => visible(await readOr<Project[]>("/api/projects", staticProjects)));
+export const getExperience = cache(async () =>
+  visible(await readOr<ExperienceItem[]>("/api/experience", staticExperience)),
+);
+export const getEducation = cache(async () =>
+  visible(await readOr<EducationItem[]>("/api/education", staticEducation)),
+);
+export const getCertifications = cache(async () =>
+  visible(await readOr<CertificationItem[]>("/api/certifications", staticCertifications)),
+);

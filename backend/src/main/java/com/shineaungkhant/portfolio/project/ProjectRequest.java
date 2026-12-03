@@ -16,4 +16,5 @@ public record ProjectRequest(
     List<@NotBlank @Size(max = 80) String> stack,
     @Size(max = 400) String appStore,
     @Size(max = 400) String playStore,
-    Boolean featured) {}
+    Boolean featured,
+    Boolean active) {}

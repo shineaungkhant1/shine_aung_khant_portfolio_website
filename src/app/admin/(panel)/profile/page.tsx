@@ -19,6 +19,8 @@ export default async function ProfileAdminPage({
     redirectOnApiError(error);
   }
 
+  const photo = profile.photo || "/portrait.jpg";
+
   return (
     <div className="grid gap-6">
       <PageHeader
@@ -28,6 +30,30 @@ export default async function ProfileAdminPage({
       <Notice saved={query.saved} error={query.error} />
 
       <form action={saveProfile} className="grid gap-5">
+        <Panel title="Portrait" description="Shown in the home page hero. JPG, PNG, or WebP up to 5 MB.">
+          <div className="grid gap-4 sm:grid-cols-[8rem_1fr] sm:items-start">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={photo}
+              alt="Current profile portrait"
+              className="aspect-[4/5] w-32 rounded-[1.2rem] object-cover object-[center_15%] bg-line"
+            />
+            <div className="grid gap-4">
+              <input type="hidden" name="photo" value={profile.photo ?? ""} />
+              <label className={labelClass}>
+                Upload new photo
+                <input
+                  className={fieldClass}
+                  type="file"
+                  name="photoFile"
+                  accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                />
+                <span className={hintClass}>Leave empty to keep the current portrait.</span>
+              </label>
+            </div>
+          </div>
+        </Panel>
+
         <Panel title="Identity" description="Shown in the hero and about sections.">
           <div className="grid gap-4 sm:grid-cols-2">
             <label className={labelClass}>

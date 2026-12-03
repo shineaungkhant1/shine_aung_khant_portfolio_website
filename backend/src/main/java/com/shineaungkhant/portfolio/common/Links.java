@@ -43,11 +43,23 @@ public final class Links {
   }
 
   public static String resume(String value) {
+    return sitePathOrHttps(value);
+  }
+
+  public static String sitePathOrHttps(String value) {
     String trimmed = Clean.text(value);
     if (trimmed != null && (isSitePath(trimmed) || isHttps(trimmed))) {
       return trimmed;
     }
     throw new IllegalArgumentException("Use a site path or an https link");
+  }
+
+  public static String optionalSitePathOrHttps(String value) {
+    String trimmed = Clean.text(value);
+    if (trimmed == null) {
+      return null;
+    }
+    return sitePathOrHttps(trimmed);
   }
 
   private static boolean isSitePath(String value) {

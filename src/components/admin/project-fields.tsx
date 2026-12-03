@@ -1,4 +1,5 @@
 import type { Project } from "@/lib/data";
+import { ActiveToggle } from "@/components/admin/active-toggle";
 import { fieldClass, hintClass, labelClass } from "@/components/admin/ui";
 
 const categories = ["Streaming", "Commerce", "Education", "Delivery"];
@@ -97,10 +98,12 @@ export function ProjectFields({ project }: { project?: Project }) {
           className="mt-0.5 size-4 accent-[var(--ink)]"
         />
         <span>
-          <span className="font-medium text-ink">Show on the home page</span>
+          <span className="font-medium text-ink">Feature on the home page</span>
           <span className="mt-1 block text-muted">Featured projects appear in the selected work section.</span>
         </span>
       </label>
+
+      <ActiveToggle defaultChecked={project?.active !== false} />
     </div>
   );
 }

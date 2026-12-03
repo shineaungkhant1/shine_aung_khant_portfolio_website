@@ -48,6 +48,7 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.GET, "/api/auth/session").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/analytics/**").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
+            .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
             .requestMatchers("/api/**").authenticated()
             .anyRequest().permitAll())

@@ -1,4 +1,5 @@
 import { createExperience, deleteExperience, updateExperience } from "@/app/admin/actions";
+import { ActiveToggle } from "@/components/admin/active-toggle";
 import { SubmitButton } from "@/components/admin/submit-button";
 import {
   Notice,
@@ -57,6 +58,7 @@ function ExperienceForm({
         />
         <span className={hintClass}>Each line becomes a bullet on the public site.</span>
       </label>
+      <ActiveToggle defaultChecked={item?.active !== false} />
       <div className="flex flex-wrap gap-3">
         <SubmitButton className={item ? secondaryClass : primaryClass} pendingLabel={item ? "Saving…" : "Adding…"}>
           {submit}
@@ -90,7 +92,11 @@ export default async function ExperienceAdminPage({
 
       <div className="grid gap-4">
         {items.map((item) => (
-          <Panel key={item.id} title={item.role} description={`${item.org} · ${item.place} · ${item.period}`}>
+          <Panel
+            key={item.id}
+            title={item.role}
+            description={`${item.org} · ${item.place} · ${item.period}${item.active === false ? " · Hidden" : ""}`}
+          >
             <ExperienceForm item={item} action={updateExperience} submit="Save role" />
             <form action={deleteExperience} className="mt-4 border-t border-line pt-4">
               <input type="hidden" name="id" value={item.id} />

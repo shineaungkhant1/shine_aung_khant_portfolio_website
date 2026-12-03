@@ -1,5 +1,6 @@
 package com.shineaungkhant.portfolio.experience;
 
+import com.shineaungkhant.portfolio.common.AdminAccess;
 import com.shineaungkhant.portfolio.common.NotFoundException;
 import java.util.List;
 import org.hibernate.Hibernate;
@@ -17,7 +18,9 @@ public class ExperienceService {
 
   @Transactional(readOnly = true)
   public List<Experience> list() {
-    List<Experience> found = experiences.findAllByOrderBySortOrderAscIdAsc();
+    List<Experience> found = AdminAccess.isAdmin()
+        ? experiences.findAllByOrderBySortOrderAscIdAsc()
+        : experiences.findAllByActiveTrueOrderBySortOrderAscIdAsc();
     found.forEach(item -> Hibernate.initialize(item.getPoints()));
     return found;
   }

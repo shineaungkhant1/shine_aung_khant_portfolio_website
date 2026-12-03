@@ -26,6 +26,11 @@ public class GlobalExceptionHandler {
     return ResponseEntity.badRequest().body(Map.of("error", exception.getMessage()));
   }
 
+  @ExceptionHandler(IllegalStateException.class)
+  ResponseEntity<Map<String, String>> conflictState(IllegalStateException exception) {
+    return ResponseEntity.status(500).body(Map.of("error", exception.getMessage()));
+  }
+
   @ExceptionHandler(MethodArgumentNotValidException.class)
   ResponseEntity<Map<String, String>> invalid(MethodArgumentNotValidException exception) {
     String message = exception.getBindingResult().getFieldErrors().stream()

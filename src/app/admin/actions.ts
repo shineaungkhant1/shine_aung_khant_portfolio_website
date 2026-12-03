@@ -11,7 +11,7 @@ import {
   isAdmin,
 } from "@/lib/admin-session";
 import { loginAllowed, recordLoginFailure, recordLoginSuccess } from "@/lib/login-guard";
-import { ApiError, apiDelete, apiPublic, apiSend, type ApiProject } from "@/lib/portfolio-api";
+import { ApiError, apiDelete, apiPublic, apiSend, apiUpload, type ApiProject } from "@/lib/portfolio-api";
 
 async function loginClientKey() {
   const headerStore = await headers();
@@ -50,6 +50,15 @@ function lines(formData: FormData, name: string) {
     .split("\n")
     .map((line) => line.trim())
     .filter(Boolean);
+}
+
+function checked(formData: FormData, name: string) {
+  return formData.get(name) === "on";
+}
+
+function file(formData: FormData, name: string) {
+  const value = formData.get(name);
+  return value instanceof File && value.size > 0 ? value : null;
 }
 
 export async function login(formData: FormData) {
@@ -94,8 +103,12 @@ export async function logout() {
 }
 
 export async function saveProfile(formData: FormData) {
-  await attempt("/admin/profile", () =>
-    apiSend("/api/profile", "PUT", {
+  await attempt("/admin/profile", async () => {
+    const uploaded = file(formData, "photoFile");
+    const photo = uploaded
+      ? (await apiUpload(uploaded, "photo")).url
+      : text(formData, "photo") || undefined;
+    await apiSend("/api/profile", "PUT", {
       name: text(formData, "name"),
       role: text(formData, "role"),
       location: text(formData, "location"),
@@ -107,9 +120,10 @@ export async function saveProfile(formData: FormData) {
       linkedin: text(formData, "linkedin"),
       github: text(formData, "github"),
       resume: text(formData, "resume"),
+      photo,
       summary: text(formData, "summary"),
-    }),
-  );
+    });
+  });
 }
 
 function projectBody(formData: FormData) {
@@ -125,7 +139,8 @@ function projectBody(formData: FormData) {
     stack: lines(formData, "stack"),
     appStore: text(formData, "appStore"),
     playStore: text(formData, "playStore"),
-    featured: formData.get("featured") === "on",
+    featured: checked(formData, "featured"),
+    active: checked(formData, "active"),
   };
 }
 
@@ -165,6 +180,7 @@ export async function createExperience(formData: FormData) {
       place: text(formData, "place"),
       period: text(formData, "period"),
       points: lines(formData, "points"),
+      active: checked(formData, "active"),
     }),
   );
 }
@@ -178,6 +194,7 @@ export async function updateExperience(formData: FormData) {
       place: text(formData, "place"),
       period: text(formData, "period"),
       points: lines(formData, "points"),
+      active: checked(formData, "active"),
     }),
   );
 }
@@ -192,6 +209,7 @@ export async function createEducation(formData: FormData) {
       title: text(formData, "title"),
       org: text(formData, "org"),
       period: text(formData, "period"),
+      active: checked(formData, "active"),
     }),
   );
 }
@@ -203,6 +221,7 @@ export async function updateEducation(formData: FormData) {
       title: text(formData, "title"),
       org: text(formData, "org"),
       period: text(formData, "period"),
+      active: checked(formData, "active"),
     }),
   );
 }
@@ -211,23 +230,41 @@ export async function deleteEducation(formData: FormData) {
   await attempt("/admin/education", () => apiDelete(`/api/education/${text(formData, "id")}`));
 }
 
+async function certificationHref(formData: FormData) {
+  const uploaded = file(formData, "certificateFile");
+  if (uploaded) {
+    return (await apiUpload(uploaded, "certificate")).url;
+  }
+  return text(formData, "href") || text(formData, "currentHref");
+}
+
 export async function createCertification(formData: FormData) {
-  await attempt("/admin/certifications", () =>
-    apiSend("/api/certifications", "POST", {
+  await attempt("/admin/certifications", async () => {
+    const href = await certificationHref(formData);
+    if (!href) {
+      throw new ApiError("Add a certificate file or an https link.");
+    }
+    await apiSend("/api/certifications", "POST", {
       title: text(formData, "title"),
-      href: text(formData, "href"),
-    }),
-  );
+      href,
+      active: checked(formData, "active"),
+    });
+  });
 }
 
 export async function updateCertification(formData: FormData) {
   const id = text(formData, "id");
-  await attempt("/admin/certifications", () =>
-    apiSend(`/api/certifications/${id}`, "PUT", {
+  await attempt("/admin/certifications", async () => {
+    const href = await certificationHref(formData);
+    if (!href) {
+      throw new ApiError("Add a certificate file or an https link.");
+    }
+    await apiSend(`/api/certifications/${id}`, "PUT", {
       title: text(formData, "title"),
-      href: text(formData, "href"),
-    }),
-  );
+      href,
+      active: checked(formData, "active"),
+    });
+  });
 }
 
 export async function deleteCertification(formData: FormData) {

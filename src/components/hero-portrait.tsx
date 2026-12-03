@@ -3,8 +3,15 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-export function HeroPortrait() {
+export function HeroPortrait({
+  src = "/portrait.jpg",
+  alt = "Portrait of Shine Aung Khant",
+}: {
+  src?: string;
+  alt?: string;
+}) {
   const frame = useRef<HTMLDivElement>(null);
+  const unoptimized = src.startsWith("/uploads/");
 
   useEffect(() => {
     const node = frame.current;
@@ -34,10 +41,11 @@ export function HeroPortrait() {
     <figure className="mx-auto w-full max-w-64 sm:max-w-xs lg:mx-0 lg:max-w-none">
       <div ref={frame} className="media-in relative aspect-[4/5] overflow-hidden rounded-[1.6rem] bg-line">
         <Image
-          src="/portrait.jpg"
-          alt="Portrait of Shine Aung Khant"
+          src={src}
+          alt={alt}
           fill
           priority
+          unoptimized={unoptimized}
           sizes="(min-width: 1024px) 380px, 256px"
           className="object-cover object-[center_15%]"
         />

@@ -11,6 +11,7 @@ export type Profile = {
   linkedin: string;
   github: string;
   resume: string;
+  photo?: string;
   summary: string;
 };
 
@@ -51,6 +52,7 @@ export type Project = {
   appStore?: string;
   playStore?: string;
   featured?: boolean;
+  active?: boolean;
 };
 
 export const projects: Project[] = [
@@ -356,6 +358,7 @@ export type ExperienceItem = {
   place: string;
   period: string;
   points: string[];
+  active?: boolean;
 };
 
 export const experience: ExperienceItem[] = [
@@ -421,6 +424,7 @@ export type EducationItem = {
   title: string;
   org: string;
   period: string;
+  active?: boolean;
 };
 
 export const education: EducationItem[] = [
@@ -446,6 +450,7 @@ export type CertificationItem = {
   sortOrder?: number;
   title: string;
   href: string;
+  active?: boolean;
 };
 
 export const certifications: CertificationItem[] = [

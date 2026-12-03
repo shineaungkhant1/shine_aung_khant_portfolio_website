@@ -29,6 +29,8 @@ const securityHeaders = [
     : []),
 ];
 
+const apiOrigin = (process.env.API_URL ?? "http://localhost:8080").replace(/\/$/, "");
+
 const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
@@ -44,6 +46,14 @@ const nextConfig: NextConfig = {
         source: "/work/beauty-bank",
         destination: "/work",
         permanent: false,
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/uploads/:path*",
+        destination: `${apiOrigin}/uploads/:path*`,
       },
     ];
   },

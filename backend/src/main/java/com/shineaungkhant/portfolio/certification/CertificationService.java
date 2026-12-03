@@ -1,5 +1,6 @@
 package com.shineaungkhant.portfolio.certification;
 
+import com.shineaungkhant.portfolio.common.AdminAccess;
 import com.shineaungkhant.portfolio.common.NotFoundException;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -16,7 +17,9 @@ public class CertificationService {
 
   @Transactional(readOnly = true)
   public List<Certification> list() {
-    return certifications.findAllByOrderBySortOrderAscIdAsc();
+    return AdminAccess.isAdmin()
+        ? certifications.findAllByOrderBySortOrderAscIdAsc()
+        : certifications.findAllByActiveTrueOrderBySortOrderAscIdAsc();
   }
 
   @Transactional

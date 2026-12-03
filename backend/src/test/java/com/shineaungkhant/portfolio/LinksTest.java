@@ -20,6 +20,13 @@ class LinksTest {
   }
 
   @Test
+  void acceptsUploadedAssetPaths() {
+    assertEquals("/uploads/photo/abc.jpg", Links.optionalSitePathOrHttps("/uploads/photo/abc.jpg"));
+    assertEquals("/uploads/certificate/file.pdf", Links.sitePathOrHttps("/uploads/certificate/file.pdf"));
+    assertNull(Links.optionalSitePathOrHttps(" "));
+  }
+
+  @Test
   void rejectsUnexpectedSchemes() {
     assertThrows(IllegalArgumentException.class, () -> Links.https("javascript:bad"));
     assertThrows(IllegalArgumentException.class, () -> Links.resume("//cdn.example/resume.pdf"));

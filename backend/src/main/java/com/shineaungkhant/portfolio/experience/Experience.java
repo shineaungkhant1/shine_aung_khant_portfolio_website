@@ -40,6 +40,9 @@ public class Experience {
   @Column(name = "point", length = 500)
   private List<String> points = new ArrayList<>();
 
+  @Column(nullable = false, columnDefinition = "boolean not null default true")
+  private boolean active = true;
+
   @Column(nullable = false)
   private int sortOrder;
 
@@ -67,6 +70,10 @@ public class Experience {
     return points;
   }
 
+  public boolean isActive() {
+    return active;
+  }
+
   public int getSortOrder() {
     return sortOrder;
   }
@@ -81,5 +88,6 @@ public class Experience {
     place = Clean.required(request.place());
     period = Clean.required(request.period());
     points = Clean.list(request.points());
+    active = request.active() == null || Boolean.TRUE.equals(request.active());
   }
 }

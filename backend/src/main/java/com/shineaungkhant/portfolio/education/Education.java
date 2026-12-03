@@ -25,6 +25,9 @@ public class Education {
   @Column(nullable = false)
   private String period;
 
+  @Column(nullable = false, columnDefinition = "boolean not null default true")
+  private boolean active = true;
+
   @Column(nullable = false)
   private int sortOrder;
 
@@ -44,6 +47,10 @@ public class Education {
     return period;
   }
 
+  public boolean isActive() {
+    return active;
+  }
+
   public int getSortOrder() {
     return sortOrder;
   }
@@ -56,5 +63,6 @@ public class Education {
     title = Clean.required(request.title());
     org = Clean.required(request.org());
     period = Clean.required(request.period());
+    active = request.active() == null || Boolean.TRUE.equals(request.active());
   }
 }

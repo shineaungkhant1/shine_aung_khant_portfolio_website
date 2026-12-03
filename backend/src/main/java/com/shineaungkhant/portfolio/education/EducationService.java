@@ -1,5 +1,6 @@
 package com.shineaungkhant.portfolio.education;
 
+import com.shineaungkhant.portfolio.common.AdminAccess;
 import com.shineaungkhant.portfolio.common.NotFoundException;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -16,7 +17,9 @@ public class EducationService {
 
   @Transactional(readOnly = true)
   public List<Education> list() {
-    return educations.findAllByOrderBySortOrderAscIdAsc();
+    return AdminAccess.isAdmin()
+        ? educations.findAllByOrderBySortOrderAscIdAsc()
+        : educations.findAllByActiveTrueOrderBySortOrderAscIdAsc();
   }
 
   @Transactional

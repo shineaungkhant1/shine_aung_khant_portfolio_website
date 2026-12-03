@@ -1,4 +1,5 @@
 import { createEducation, deleteEducation, updateEducation } from "@/app/admin/actions";
+import { ActiveToggle } from "@/components/admin/active-toggle";
 import { SubmitButton } from "@/components/admin/submit-button";
 import {
   Notice,
@@ -47,6 +48,7 @@ export default async function EducationAdminPage({
             Period
             <input className={fieldClass} name="period" required />
           </label>
+          <ActiveToggle />
           <div>
             <SubmitButton className={primaryClass} pendingLabel="Adding…">
               Add education
@@ -57,7 +59,11 @@ export default async function EducationAdminPage({
 
       <div className="grid gap-4">
         {items.map((item) => (
-          <Panel key={item.id} title={item.title} description={`${item.org} · ${item.period}`}>
+          <Panel
+            key={item.id}
+            title={item.title}
+            description={`${item.org} · ${item.period}${item.active === false ? " · Hidden" : ""}`}
+          >
             <form action={updateEducation} className="grid gap-4">
               <input type="hidden" name="id" value={item.id} />
               <label className={labelClass}>
@@ -72,6 +78,7 @@ export default async function EducationAdminPage({
                 Period
                 <input className={fieldClass} name="period" required defaultValue={item.period} />
               </label>
+              <ActiveToggle defaultChecked={item.active !== false} />
               <div>
                 <SubmitButton className={secondaryClass} pendingLabel="Saving…">
                   Save

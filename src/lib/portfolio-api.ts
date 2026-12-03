@@ -67,6 +67,30 @@ export function apiDelete(path: string) {
   return request<void>(path, { method: "DELETE" });
 }
 
+export async function apiUpload(file: File, kind: "photo" | "certificate") {
+  const body = new FormData();
+  body.append("file", file);
+  body.append("kind", kind);
+
+  let response: Response;
+  try {
+    response = await fetch(`${base()}/api/uploads`, {
+      method: "POST",
+      cache: "no-store",
+      headers: { Authorization: await authorization() },
+      body,
+    });
+  } catch {
+    throw new ApiError("The API is not running. In the backend folder, run ./mvnw spring-boot:run");
+  }
+
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => null)) as { error?: string } | null;
+    throw new ApiError(payload?.error ?? `The API returned ${response.status}`, response.status);
+  }
+  return (await response.json()) as { url: string; contentType: string; size: number };
+}
+
 export type ApiProfile = Profile;
 export type ApiProject = Project;
 export type ApiExperience = ExperienceItem;

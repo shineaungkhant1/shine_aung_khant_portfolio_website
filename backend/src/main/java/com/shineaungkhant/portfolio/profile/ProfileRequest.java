@@ -15,4 +15,5 @@ public record ProfileRequest(
     @NotBlank @Size(max = 400) String linkedin,
     @NotBlank @Size(max = 400) String github,
     @NotBlank @Size(max = 400) String resume,
+    @Size(max = 400) String photo,
     @NotBlank @Size(max = 2000) String summary) {}

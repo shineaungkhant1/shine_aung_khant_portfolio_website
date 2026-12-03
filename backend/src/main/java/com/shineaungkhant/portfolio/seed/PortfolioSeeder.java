@@ -88,6 +88,7 @@ public class PortfolioSeeder implements ApplicationRunner {
         text(node, "linkedin"),
         text(node, "github"),
         text(node, "resume"),
+        text(node, "photo"),
         text(node, "summary"));
   }
 
@@ -104,19 +105,33 @@ public class PortfolioSeeder implements ApplicationRunner {
         strings(node, "stack"),
         text(node, "appStore"),
         text(node, "playStore"),
-        node.path("featured").asBoolean(false));
+        node.path("featured").asBoolean(false),
+        node.path("active").asBoolean(true));
   }
 
   private ExperienceRequest experience(JsonNode node) {
-    return new ExperienceRequest(text(node, "role"), text(node, "org"), text(node, "place"), text(node, "period"), strings(node, "points"));
+    return new ExperienceRequest(
+        text(node, "role"),
+        text(node, "org"),
+        text(node, "place"),
+        text(node, "period"),
+        strings(node, "points"),
+        node.path("active").asBoolean(true));
   }
 
   private EducationRequest education(JsonNode node) {
-    return new EducationRequest(text(node, "title"), text(node, "org"), text(node, "period"));
+    return new EducationRequest(
+        text(node, "title"),
+        text(node, "org"),
+        text(node, "period"),
+        node.path("active").asBoolean(true));
   }
 
   private CertificationRequest certification(JsonNode node) {
-    return new CertificationRequest(text(node, "title"), text(node, "href"));
+    return new CertificationRequest(
+        text(node, "title"),
+        text(node, "href"),
+        node.path("active").asBoolean(true));
   }
 
   private String text(JsonNode node, String field) {

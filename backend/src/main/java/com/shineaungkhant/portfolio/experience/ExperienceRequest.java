@@ -9,4 +9,5 @@ public record ExperienceRequest(
     @NotBlank @Size(max = 160) String org,
     @NotBlank @Size(max = 80) String place,
     @NotBlank @Size(max = 80) String period,
-    List<@NotBlank @Size(max = 500) String> points) {}
+    List<@NotBlank @Size(max = 500) String> points,
+    Boolean active) {}

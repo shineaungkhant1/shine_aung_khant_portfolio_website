@@ -1,4 +1,5 @@
 import { createCertification, deleteCertification, updateCertification } from "@/app/admin/actions";
+import { ActiveToggle } from "@/components/admin/active-toggle";
 import { SubmitButton } from "@/components/admin/submit-button";
 import {
   Notice,
@@ -31,7 +32,10 @@ export default async function CertificationsAdminPage({
 
   return (
     <div className="grid gap-6">
-      <PageHeader title="Certificates" description="Credential titles and the links visitors open from the resume and about pages." />
+      <PageHeader
+        title="Certificates"
+        description="Upload a PDF or image, or keep an external link. Visitors open these from the about page."
+      />
       <Notice saved={query.saved} error={query.error} />
 
       <Panel title="Add certificate">
@@ -41,10 +45,21 @@ export default async function CertificationsAdminPage({
             <input className={fieldClass} name="title" required />
           </label>
           <label className={labelClass}>
-            Link
-            <input className={fieldClass} name="href" required placeholder="https://" />
-            <span className={hintClass}>Use a public URL to the certificate or folder.</span>
+            Certificate file
+            <input
+              className={fieldClass}
+              type="file"
+              name="certificateFile"
+              accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"
+            />
+            <span className={hintClass}>PDF, JPG, PNG, or WebP up to 5 MB.</span>
           </label>
+          <label className={labelClass}>
+            Or external link
+            <input className={fieldClass} name="href" placeholder="https://" />
+            <span className={hintClass}>Optional if you upload a file.</span>
+          </label>
+          <ActiveToggle />
           <div>
             <SubmitButton className={primaryClass} pendingLabel="Adding…">
               Add certificate
@@ -55,17 +70,30 @@ export default async function CertificationsAdminPage({
 
       <div className="grid gap-4">
         {items.map((item) => (
-          <Panel key={item.id} title={item.title}>
+          <Panel key={item.id} title={item.title} description={item.active === false ? "Hidden on the public site" : undefined}>
             <form action={updateCertification} className="grid gap-4">
               <input type="hidden" name="id" value={item.id} />
+              <input type="hidden" name="currentHref" value={item.href} />
               <label className={labelClass}>
                 Title
                 <input className={fieldClass} name="title" required defaultValue={item.title} />
               </label>
               <label className={labelClass}>
-                Link
-                <input className={fieldClass} name="href" required defaultValue={item.href} />
+                Replace file
+                <input
+                  className={fieldClass}
+                  type="file"
+                  name="certificateFile"
+                  accept="application/pdf,image/jpeg,image/png,image/webp,.pdf,.jpg,.jpeg,.png,.webp"
+                />
+                <span className={hintClass}>Leave empty to keep the current file or link.</span>
               </label>
+              <label className={labelClass}>
+                Link
+                <input className={fieldClass} name="href" defaultValue={item.href} />
+                <span className={hintClass}>Site path such as /uploads/... or an https URL.</span>
+              </label>
+              <ActiveToggle defaultChecked={item.active !== false} />
               <div>
                 <SubmitButton className={secondaryClass} pendingLabel="Saving…">
                   Save

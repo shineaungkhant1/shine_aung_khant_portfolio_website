@@ -58,6 +58,11 @@ export default async function ProjectsAdminPage({
                       Featured
                     </span>
                   ) : null}
+                  {project.active === false ? (
+                    <span className="rounded-full bg-[color-mix(in_srgb,var(--ink)_8%,transparent)] px-2.5 py-0.5 text-xs text-muted">
+                      Hidden
+                    </span>
+                  ) : null}
                 </div>
                 <p className="mt-1 truncate text-sm text-muted">
                   {project.category} · {project.org} · {project.period}

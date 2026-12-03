@@ -1,5 +1,6 @@
 package com.shineaungkhant.portfolio.project;
 
+import com.shineaungkhant.portfolio.common.AdminAccess;
 import com.shineaungkhant.portfolio.common.Clean;
 import com.shineaungkhant.portfolio.common.NotFoundException;
 import java.util.List;
@@ -18,7 +19,9 @@ public class ProjectService {
 
   @Transactional(readOnly = true)
   public List<Project> list() {
-    List<Project> found = projects.findAllByOrderBySortOrderAscIdAsc();
+    List<Project> found = AdminAccess.isAdmin()
+        ? projects.findAllByOrderBySortOrderAscIdAsc()
+        : projects.findAllByActiveTrueOrderBySortOrderAscIdAsc();
     found.forEach(this::loadText);
     return found;
   }
@@ -26,6 +29,9 @@ public class ProjectService {
   @Transactional(readOnly = true)
   public Project get(String slug) {
     Project project = projects.findBySlug(slug).orElseThrow(() -> new NotFoundException("Project not found"));
+    if (!project.isActive() && !AdminAccess.isAdmin()) {
+      throw new NotFoundException("Project not found");
+    }
     loadText(project);
     return project;
   }
@@ -40,7 +46,8 @@ public class ProjectService {
 
   @Transactional
   public Project update(String slug, ProjectRequest request) {
-    Project project = get(slug);
+    Project project = projects.findBySlug(slug).orElseThrow(() -> new NotFoundException("Project not found"));
+    loadText(project);
     String nextSlug = Clean.slug(request.slug() == null || request.slug().isBlank() ? request.name() : request.slug());
     project.apply(request, uniqueSlug(nextSlug, project.getId()));
     return projects.save(project);
@@ -48,7 +55,8 @@ public class ProjectService {
 
   @Transactional
   public void delete(String slug) {
-    projects.delete(get(slug));
+    Project project = projects.findBySlug(slug).orElseThrow(() -> new NotFoundException("Project not found"));
+    projects.delete(project);
   }
 
   private void loadText(Project project) {

@@ -23,6 +23,9 @@ public class Certification {
   @Column(nullable = false, length = 400)
   private String href;
 
+  @Column(nullable = false, columnDefinition = "boolean not null default true")
+  private boolean active = true;
+
   @Column(nullable = false)
   private int sortOrder;
 
@@ -38,6 +41,10 @@ public class Certification {
     return href;
   }
 
+  public boolean isActive() {
+    return active;
+  }
+
   public int getSortOrder() {
     return sortOrder;
   }
@@ -48,6 +55,7 @@ public class Certification {
 
   public void apply(CertificationRequest request) {
     title = Clean.required(request.title());
-    href = Links.https(request.href());
+    href = Links.sitePathOrHttps(request.href());
+    active = request.active() == null || Boolean.TRUE.equals(request.active());
   }
 }

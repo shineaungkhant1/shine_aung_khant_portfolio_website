@@ -83,18 +83,20 @@ export default async function AboutPage() {
           <div>
             <h2 className="font-serif text-3xl tracking-tight">Certificates</h2>
             <ul className="mt-5 grid gap-3 text-muted">
-              {certifications.map((item) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="nav-link text-ink hover:text-clay"
-                  >
-                    {item.title}
-                  </a>
-                </li>
-              ))}
+              {certifications.map((item) => {
+                const external = item.href.startsWith("http");
+                return (
+                  <li key={`${item.title}-${item.href}`}>
+                    <a
+                      href={item.href}
+                      {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+                      className="nav-link text-ink hover:text-clay"
+                    >
+                      {item.title}
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </div>
         </section>
