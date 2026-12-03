@@ -6,6 +6,8 @@ const REFRESH = "portfolio_refresh";
 const DEVICE = "portfolio_device";
 const ACCESS_MAX_AGE = 15 * 60;
 const REFRESH_MAX_AGE = 60 * 60 * 24 * 14;
+/** Keep well under Vercel's middleware budget; Render cold starts can exceed it. */
+const REFRESH_TIMEOUT_MS = 2_500;
 
 function expired(token: string | undefined) {
   if (!token) return true;
@@ -39,7 +41,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (!refresh || !deviceId) {
-    return signedOut(request);
+    return signedOut(request, "session");
   }
 
   try {
@@ -48,13 +50,14 @@ export async function middleware(request: NextRequest) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refreshToken: refresh, deviceId }),
       cache: "no-store",
+      signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
     });
     if (!refreshed.ok) {
-      return signedOut(request);
+      return signedOut(request, "session");
     }
     const body = (await refreshed.json()) as { accessToken?: string; refreshToken?: string };
     if (!body.accessToken || !body.refreshToken) {
-      return signedOut(request);
+      return signedOut(request, "session");
     }
     const headers = new Headers(request.headers);
     headers.set("x-portfolio-access", body.accessToken);
@@ -77,12 +80,13 @@ export async function middleware(request: NextRequest) {
     });
     return response;
   } catch {
-    return signedOut(request);
+    // Timeout / cold API / network — never block the edge past Vercel's limit.
+    return signedOut(request, "api");
   }
 }
 
-function signedOut(request: NextRequest) {
-  const login = NextResponse.redirect(new URL("/admin/login?error=session", request.url));
+function signedOut(request: NextRequest, error: "session" | "api") {
+  const login = NextResponse.redirect(new URL(`/admin/login?error=${error}`, request.url));
   login.cookies.delete(ACCESS);
   login.cookies.delete(REFRESH);
   return login;

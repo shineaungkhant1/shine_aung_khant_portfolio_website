@@ -33,6 +33,7 @@ async function request<T>(path: string, init?: RequestInit, authenticated = true
     response = await fetch(`${base()}${path}`, {
       ...init,
       cache: "no-store",
+      signal: init?.signal ?? AbortSignal.timeout(8_000),
       headers: {
         ...(authenticated ? { Authorization: await authorization() } : {}),
         ...(init?.body ? { "Content-Type": "application/json" } : {}),

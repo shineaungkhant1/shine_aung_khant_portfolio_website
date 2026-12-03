@@ -75,6 +75,7 @@ export async function isAdmin() {
     const response = await fetch(`${apiBase()}/api/auth/session`, {
       headers: { Authorization: `Bearer ${access}` },
       cache: "no-store",
+      signal: AbortSignal.timeout(2_500),
     });
     return response.ok;
   } catch {
