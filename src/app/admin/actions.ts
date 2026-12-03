@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath, revalidateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
 import {
@@ -11,7 +12,7 @@ import {
   isAdmin,
 } from "@/lib/admin-session";
 import { loginAllowed, recordLoginFailure, recordLoginSuccess } from "@/lib/login-guard";
-import { ApiError, apiDelete, apiPublic, apiSend, apiUpload, type ApiProject } from "@/lib/portfolio-api";
+import { ApiError, apiDelete, apiGet, apiPublic, apiSend, apiUpload, type ApiProject } from "@/lib/portfolio-api";
 
 async function loginClientKey() {
   const headerStore = await headers();
@@ -30,10 +31,18 @@ async function requireAdmin() {
   if (!(await isAdmin())) redirect("/admin/login");
 }
 
+function refreshPublicSite() {
+  revalidateTag("portfolio");
+  revalidatePath("/", "layout");
+  revalidatePath("/work");
+  revalidatePath("/about");
+}
+
 async function attempt(path: string, action: () => Promise<void>) {
   await requireAdmin();
   try {
     await action();
+    refreshPublicSite();
   } catch (error) {
     unstable_rethrow(error);
     redirect(`${path}?error=${encodeURIComponent(message(error))}`);
@@ -148,6 +157,7 @@ export async function createProject(formData: FormData) {
   await requireAdmin();
   try {
     const project = await apiSend<ApiProject>("/api/projects", "POST", projectBody(formData));
+    refreshPublicSite();
     redirect(`/admin/projects/${project.slug}?saved=1`);
   } catch (error) {
     unstable_rethrow(error);
@@ -160,11 +170,34 @@ export async function updateProject(formData: FormData) {
   await requireAdmin();
   try {
     const project = await apiSend<ApiProject>(`/api/projects/${slug}`, "PUT", projectBody(formData));
+    refreshPublicSite();
     redirect(`/admin/projects/${project.slug}?saved=1`);
   } catch (error) {
     unstable_rethrow(error);
     redirect(`/admin/projects/${slug}?error=${encodeURIComponent(message(error))}`);
   }
+}
+
+export async function toggleProjectActive(formData: FormData) {
+  const slug = text(formData, "slug");
+  await attempt("/admin/projects", async () => {
+    const project = await apiGet<ApiProject>(`/api/projects/${slug}`);
+    await apiSend(`/api/projects/${slug}`, "PUT", {
+      slug: project.slug,
+      name: project.name,
+      category: project.category,
+      org: project.org,
+      period: project.period,
+      summary: project.summary,
+      outcome: project.outcome ?? "",
+      points: project.points,
+      stack: project.stack,
+      appStore: project.appStore ?? "",
+      playStore: project.playStore ?? "",
+      featured: Boolean(project.featured),
+      active: checked(formData, "active"),
+    });
+  });
 }
 
 export async function deleteProject(formData: FormData) {

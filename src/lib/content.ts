@@ -12,12 +12,16 @@ import {
   type Project,
 } from "@/lib/data";
 
+export const PORTFOLIO_CACHE_TAG = "portfolio";
+
 async function readOr<T>(path: string, fallback: T): Promise<T> {
   const base = process.env.API_URL?.replace(/\/$/, "");
   if (!base) return fallback;
 
   try {
-    const response = await fetch(`${base}${path}`, { next: { revalidate: 60 } });
+    const response = await fetch(`${base}${path}`, {
+      next: { tags: [PORTFOLIO_CACHE_TAG], revalidate: 30 },
+    });
     if (!response.ok) return fallback;
     return (await response.json()) as T;
   } catch {

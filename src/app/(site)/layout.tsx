@@ -5,6 +5,8 @@ import { SiteHeader } from "@/components/site-header";
 import { VisitorTracker } from "@/components/visitor-tracker";
 import { getProfile } from "@/lib/content";
 
+export const revalidate = 30;
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const profile = await getProfile();
 

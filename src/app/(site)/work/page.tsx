@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { WorkBrowser } from "@/components/work-browser";
 import { getProjects } from "@/lib/content";
 
+export const revalidate = 30;
+
 export const metadata: Metadata = {
   title: "Work",
   description: "Flutter apps shipped by Shine Aung Khant for streaming, commerce, education, and delivery.",

@@ -17,7 +17,7 @@ export function Notice({ saved, error }: { saved?: string; error?: string }) {
         role="status"
         className="rounded-2xl border border-moss/35 bg-[color-mix(in_srgb,var(--moss)_10%,var(--card))] px-4 py-3 text-sm text-moss"
       >
-        Saved. The public site will pick this up on the next refresh.
+        Saved. The public site cache was refreshed.
       </p>
     );
   }
