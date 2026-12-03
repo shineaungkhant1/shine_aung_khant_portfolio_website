@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { compressImageFile, formatBytes } from "@/lib/compress-image";
 import { fieldClass, hintClass, labelClass } from "@/components/admin/ui";
 
 export function PhotoUploadField({ currentPhoto }: { currentPhoto?: string }) {
   const fallback = "/portrait.jpg";
   const initial = currentPhoto && currentPhoto.trim() ? currentPhoto : fallback;
   const [preview, setPreview] = useState(initial);
+  const [status, setStatus] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     setPreview(currentPhoto && currentPhoto.trim() ? currentPhoto : fallback);
@@ -29,27 +32,62 @@ export function PhotoUploadField({ currentPhoto }: { currentPhoto?: string }) {
             type="file"
             name="photoFile"
             accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-            onChange={(event) => {
+            disabled={busy}
+            onChange={async (event) => {
               const input = event.currentTarget;
               const next = input.files?.[0];
               if (!next) {
+                setStatus(null);
                 setPreview(currentPhoto && currentPhoto.trim() ? currentPhoto : fallback);
                 return;
               }
-              if (next.size > 5 * 1024 * 1024) {
+
+              setBusy(true);
+              setStatus("Preparing image…");
+              try {
+                const result = await compressImageFile(next, {
+                  maxBytes: 1_500_000,
+                  maxEdge: 1920,
+                });
+
+                if (result.finalBytes > 5 * 1024 * 1024) {
+                  input.value = "";
+                  setStatus(null);
+                  setPreview(currentPhoto && currentPhoto.trim() ? currentPhoto : fallback);
+                  window.alert("Could not get that image under 5 MB. Try a clearer, smaller photo.");
+                  return;
+                }
+
+                const transfer = new DataTransfer();
+                transfer.items.add(result.file);
+                input.files = transfer.files;
+
+                const url = URL.createObjectURL(result.file);
+                setPreview((previous) => {
+                  if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
+                  return url;
+                });
+
+                setStatus(
+                  result.compressed
+                    ? `Optimized ${formatBytes(result.originalBytes)} → ${formatBytes(result.finalBytes)} for upload.`
+                    : null,
+                );
+              } catch {
                 input.value = "";
+                setStatus(null);
                 setPreview(currentPhoto && currentPhoto.trim() ? currentPhoto : fallback);
-                window.alert("Choose an image under 5 MB.");
-                return;
+                window.alert("Could not read that image. Use a JPG, PNG, or WebP.");
+              } finally {
+                setBusy(false);
               }
-              const url = URL.createObjectURL(next);
-              setPreview((previous) => {
-                if (previous.startsWith("blob:")) URL.revokeObjectURL(previous);
-                return url;
-              });
             }}
           />
-          <span className={hintClass}>JPG, PNG, or WebP up to 5 MB. Preview updates before you save.</span>
+          <span className={hintClass}>
+            JPG, PNG, or WebP. Large photos are resized automatically while keeping aspect ratio and clarity.
+          </span>
+          {busy ? <span className={hintClass}>Optimizing…</span> : null}
+          {status ? <span className={hintClass}>{status}</span> : null}
         </label>
       </div>
     </div>
