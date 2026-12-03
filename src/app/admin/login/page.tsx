@@ -8,8 +8,12 @@ import { fieldClass, labelClass, primaryClass } from "@/components/admin/ui";
 import { isAdmin } from "@/lib/admin-session";
 
 function loginError(error: string) {
-  if (error === "rate") return "Too many attempts. Try again in a few minutes.";
-  if (error === "api") return "The API is not running.";
+  if (error === "rate") {
+    return "Too many attempts from this network. Wait about 15 minutes, then try again.";
+  }
+  if (error === "api") {
+    return "The API is still starting or unreachable. Wait a minute and try again.";
+  }
   if (error === "config") return "Sign-in is not configured.";
   if (error === "session") return "This account is signed in on another device.";
   return "That password did not match.";

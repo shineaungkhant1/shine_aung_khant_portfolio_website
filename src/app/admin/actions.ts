@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
-import { headers } from "next/headers";
 import { redirect, unstable_rethrow } from "next/navigation";
 import {
   clearTokenCookies,
@@ -11,7 +10,6 @@ import {
   setTokenCookies,
   isAdmin,
 } from "@/lib/admin-session";
-import { loginAllowed, recordLoginFailure, recordLoginSuccess } from "@/lib/login-guard";
 import {
   ApiError,
   apiDelete,
@@ -24,14 +22,6 @@ import {
   type ApiExperience,
   type ApiProject,
 } from "@/lib/portfolio-api";
-
-async function loginClientKey() {
-  const headerStore = await headers();
-  const forwarded = headerStore.get("x-forwarded-for");
-  const first = forwarded?.split(",")[0]?.trim();
-  if (first) return first;
-  return headerStore.get("x-real-ip")?.trim() || "unknown";
-}
 
 function message(error: unknown) {
   if (error instanceof ApiError) return error.message;
@@ -82,10 +72,6 @@ function file(formData: FormData, name: string) {
 }
 
 export async function login(formData: FormData) {
-  const key = await loginClientKey();
-  if (!loginAllowed(key)) {
-    redirect("/admin/login?error=rate");
-  }
   const password = text(formData, "password");
   const deviceId = await readDeviceId();
   try {
@@ -102,12 +88,13 @@ export async function login(formData: FormData) {
       redirect("/admin/login?error=rate");
     }
     if (error instanceof ApiError && error.status === 401) {
-      recordLoginFailure(key);
       redirect("/admin/login?error=1");
+    }
+    if (error instanceof ApiError && (error.status === 502 || error.status === 503 || error.status === 504)) {
+      redirect("/admin/login?error=api");
     }
     redirect("/admin/login?error=api");
   }
-  recordLoginSuccess(key);
   redirect("/admin");
 }
 
