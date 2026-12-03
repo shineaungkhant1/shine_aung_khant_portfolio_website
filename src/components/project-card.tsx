@@ -14,11 +14,8 @@ export function ProjectCard({
 }) {
   return (
     <article className="card-lift group relative flex h-full flex-col rounded-[1.4rem] border border-line bg-card p-5 sm:p-6">
-      <Link
-        href={`/work/${project.slug}`}
-        className="absolute inset-0 z-[1] rounded-[1.4rem]"
-      >
-        <span className="sr-only">{project.name}</span>
+      <Link href={`/work/${project.slug}`} className="absolute inset-0 z-[1] rounded-[1.4rem]">
+        <span className="sr-only">View {project.name}</span>
       </Link>
       <div
         className={`pointer-events-none relative z-[2] grid gap-4 ${
@@ -43,7 +40,12 @@ export function ProjectCard({
           </h3>
           <p className={`mt-2 text-muted ${featured ? "max-w-2xl" : "line-clamp-3"}`}>{project.summary}</p>
           {project.outcome ? <p className="mt-3 text-sm leading-relaxed">{project.outcome}</p> : null}
-          <p className="mt-3 text-sm text-muted">{project.org}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+            <p>{project.org}</p>
+            <span className="text-clay opacity-0 transition group-hover:opacity-100" aria-hidden>
+              View project →
+            </span>
+          </div>
         </div>
       </div>
       <div className="relative z-[3] mt-auto pt-5">

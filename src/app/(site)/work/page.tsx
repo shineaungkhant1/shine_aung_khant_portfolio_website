@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { WorkBrowser } from "@/components/work-browser";
 import { getProjects } from "@/lib/content";
 
@@ -23,7 +24,9 @@ export default async function WorkPage() {
         Delivery apps are freelance client work.
       </p>
       <div className="mt-10">
-        <WorkBrowser projects={projects} />
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-[1.4rem] border border-line bg-card" />}>
+          <WorkBrowser projects={projects} />
+        </Suspense>
       </div>
     </div>
   );

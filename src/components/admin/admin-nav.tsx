@@ -15,9 +15,9 @@ export function AdminNav({ links }: { links: { href: string; label: string }[] }
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
-            className={`shrink-0 rounded-full px-3.5 py-2 text-sm transition md:rounded-xl ${
+            className={`shrink-0 rounded-full px-3.5 py-2 text-sm transition duration-200 md:rounded-xl ${
               active
-                ? "bg-ink text-paper"
+                ? "bg-ink text-paper shadow-[0_10px_30px_-18px_rgba(28,25,21,0.7)]"
                 : "text-muted hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] hover:text-ink"
             }`}
           >

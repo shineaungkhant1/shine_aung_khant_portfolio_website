@@ -40,20 +40,22 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
 
   return (
     <article className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
-      <Link href="/work" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-ink">
+      <Link href="/work" className="enter inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-ink">
         <ArrowIcon direction="left" />
         All work
       </Link>
-      <div className="mt-6 flex flex-col gap-4 sm:mt-8 sm:flex-row sm:items-end sm:gap-5">
+      <div className="enter enter-1 mt-6 flex flex-col gap-4 sm:mt-8 sm:flex-row sm:items-end sm:gap-5">
         <ProjectIcon slug={project.slug} name={project.name} size={88} />
         <div className="min-w-0">
-          <p className="text-xs tracking-[0.16em] text-muted uppercase">{project.category}</p>
+          <p className="text-xs tracking-[0.16em] text-muted uppercase">
+            {project.category} · {project.period}
+          </p>
           <h1 className="mt-2 font-serif text-[clamp(2.4rem,8vw,5rem)] leading-[0.95] tracking-tight">
             {project.name}
           </h1>
         </div>
       </div>
-      <p className="mt-5 max-w-2xl text-xl text-muted">{project.summary}</p>
+      <p className="enter enter-2 mt-5 max-w-2xl text-xl text-muted">{project.summary}</p>
       <ProjectCover slug={project.slug} name={project.name} />
       <div className="mt-8">
         <StoreLinks project={project} prominent />

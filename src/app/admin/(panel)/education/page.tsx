@@ -1,21 +1,14 @@
-import {
-  createEducation,
-  deleteEducation,
-  toggleEducationActive,
-  updateEducation,
-} from "@/app/admin/actions";
+import { createEducation } from "@/app/admin/actions";
 import { ActiveToggle } from "@/components/admin/active-toggle";
+import { EducationList } from "@/components/admin/education-list";
 import { SubmitButton } from "@/components/admin/submit-button";
-import { VisibilitySwitch } from "@/components/admin/visibility-switch";
 import {
   EmptyState,
   Notice,
   PageHeader,
-  dangerClass,
   fieldClass,
   labelClass,
   primaryClass,
-  secondaryClass,
 } from "@/components/admin/ui";
 import { redirectOnApiError } from "@/lib/admin-problem";
 import { apiGet, type ApiEducation } from "@/lib/portfolio-api";
@@ -37,7 +30,7 @@ export default async function EducationAdminPage({
 
   return (
     <div className="grid gap-6">
-      <PageHeader title="Education" description="Schools and programs listed on the public site." />
+      <PageHeader title="Education" description="Toggle visibility instantly. Hidden entries stay here but leave the about page." />
       <Notice saved={query.saved} error={query.error} />
 
       <details className="rounded-[1.4rem] border border-line bg-card">
@@ -70,61 +63,7 @@ export default async function EducationAdminPage({
       {items.length === 0 ? (
         <EmptyState title="No education yet" body="Add a school or program to show on the about page." />
       ) : (
-        <ul className="overflow-hidden rounded-[1.4rem] border border-line bg-card">
-          {items.map((item, index) => (
-              <li
-                key={item.id}
-                className={`${index > 0 ? "border-t border-line" : ""} ${item.active === false ? "opacity-70" : ""}`}
-              >
-                <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="font-medium">{item.title}</p>
-                    <p className="mt-1 text-sm text-muted">
-                      {item.org} · {item.period}
-                    </p>
-                  </div>
-                  <VisibilitySwitch
-                    active={item.active !== false}
-                    onToggle={toggleEducationActive.bind(null, String(item.id))}
-                  />
-                </div>
-                <details className="border-t border-line">
-                  <summary className="cursor-pointer list-none px-5 py-3 text-sm text-clay marker:content-none [&::-webkit-details-marker]:hidden">
-                    Edit details
-                  </summary>
-                  <div className="grid gap-4 px-5 pb-5">
-                    <form action={updateEducation} className="grid gap-4">
-                      <input type="hidden" name="id" value={item.id} />
-                      <label className={labelClass}>
-                        Title
-                        <input className={fieldClass} name="title" required defaultValue={item.title} />
-                      </label>
-                      <label className={labelClass}>
-                        School
-                        <input className={fieldClass} name="org" required defaultValue={item.org} />
-                      </label>
-                      <label className={labelClass}>
-                        Period
-                        <input className={fieldClass} name="period" required defaultValue={item.period} />
-                      </label>
-                      <ActiveToggle defaultChecked={item.active !== false} />
-                      <div>
-                        <SubmitButton className={secondaryClass} pendingLabel="Saving…">
-                          Save
-                        </SubmitButton>
-                      </div>
-                    </form>
-                    <form action={deleteEducation} className="border-t border-line pt-4">
-                      <input type="hidden" name="id" value={item.id} />
-                      <SubmitButton className={dangerClass} pendingLabel="Deleting…" confirmMessage="Delete this education?">
-                        Delete
-                      </SubmitButton>
-                    </form>
-                  </div>
-                </details>
-              </li>
-          ))}
-        </ul>
+        <EducationList items={items} />
       )}
     </div>
   );

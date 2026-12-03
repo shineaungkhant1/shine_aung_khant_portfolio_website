@@ -1,5 +1,6 @@
 import type { Project } from "@/lib/data";
 import { ActiveToggle } from "@/components/admin/active-toggle";
+import { SwitchField } from "@/components/admin/switch-field";
 import { fieldClass, hintClass, labelClass } from "@/components/admin/ui";
 
 const categories = ["Streaming", "Commerce", "Education", "Delivery"];
@@ -90,18 +91,12 @@ export function ProjectFields({ project }: { project?: Project }) {
         </label>
       </div>
 
-      <label className="flex items-start gap-3 rounded-2xl border border-line bg-paper px-4 py-3 text-sm">
-        <input
-          type="checkbox"
-          name="featured"
-          defaultChecked={Boolean(project?.featured)}
-          className="mt-0.5 size-4 accent-[var(--ink)]"
-        />
-        <span>
-          <span className="font-medium text-ink">Feature on the home page</span>
-          <span className="mt-1 block text-muted">Featured projects appear in the selected work section.</span>
-        </span>
-      </label>
+      <SwitchField
+        name="featured"
+        defaultChecked={Boolean(project?.featured)}
+        title="Feature on the home page"
+        description="Featured projects appear in the selected work section."
+      />
 
       <ActiveToggle defaultChecked={project?.active !== false} />
     </div>

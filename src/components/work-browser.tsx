@@ -1,15 +1,39 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ProjectCard } from "@/components/project-card";
 import { categories, type Category, type Project } from "@/lib/data";
 
+function isCategory(value: string | null): value is Category | "All" {
+  return Boolean(value && (categories as string[]).includes(value));
+}
+
 export function WorkBrowser({ projects }: { projects: Project[] }) {
-  const [filter, setFilter] = useState<Category | "All">("All");
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const initial = isCategory(searchParams.get("category")) ? searchParams.get("category")! : "All";
+  const [filter, setFilter] = useState<Category | "All">(initial as Category | "All");
+
+  useEffect(() => {
+    const next = isCategory(searchParams.get("category")) ? searchParams.get("category")! : "All";
+    setFilter(next as Category | "All");
+  }, [searchParams]);
+
   const visible = useMemo(
     () => (filter === "All" ? projects : projects.filter((project) => project.category === filter)),
     [filter, projects],
   );
+
+  function select(category: Category | "All") {
+    setFilter(category);
+    const params = new URLSearchParams(searchParams.toString());
+    if (category === "All") params.delete("category");
+    else params.set("category", category);
+    const query = params.toString();
+    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+  }
 
   return (
     <div>
@@ -26,7 +50,7 @@ export function WorkBrowser({ projects }: { projects: Project[] }) {
                   type="button"
                   role="tab"
                   aria-selected={selected}
-                  onClick={() => setFilter(category)}
+                  onClick={() => select(category)}
                   className={`press h-10 shrink-0 rounded-full border px-3 text-sm ${
                     selected ? "border-ink bg-ink text-paper" : "border-line text-muted hover:text-ink"
                   }`}
@@ -49,7 +73,7 @@ export function WorkBrowser({ projects }: { projects: Project[] }) {
           <p className="mt-2 text-sm text-muted">Try another category, or switch back to All.</p>
           <button
             type="button"
-            onClick={() => setFilter("All")}
+            onClick={() => select("All")}
             className="press mt-5 inline-flex h-10 items-center rounded-full border border-line px-4 text-sm hover:border-ink"
           >
             Show all projects
