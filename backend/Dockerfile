@@ -8,7 +8,7 @@ FROM eclipse-temurin:17.0.16_8-jre
 WORKDIR /app
 COPY --from=build /app/target/portfolio-api.jar app.jar
 ENV SPRING_PROFILES_ACTIVE=prod
-# Render free tier is 512Mi. Keep heap + metaspace under the hard limit during Spring startup.
-ENV JAVA_TOOL_OPTIONS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=45.0 -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Djava.net.preferIPv4Stack=true"
+# Do not rely on JAVA_TOOL_OPTIONS — Render env can override Dockerfile ENV with the old 60% heap.
+# Clear it and pin a hard heap so free-tier 512Mi survives Spring Boot startup.
 EXPOSE 10000
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["sh", "-c", "unset JAVA_TOOL_OPTIONS; exec java -XX:+UseContainerSupport -Xmx192m -Xms32m -XX:MaxMetaspaceSize=96m -XX:+UseSerialGC -XX:TieredStopAtLevel=1 -Djava.net.preferIPv4Stack=true -jar app.jar"]
