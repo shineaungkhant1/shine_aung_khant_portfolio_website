@@ -8,6 +8,8 @@ import { getProjects } from "@/lib/content";
 
 type Params = { slug: string };
 
+export const revalidate = 30;
+
 export async function generateStaticParams() {
   const projects = await getProjects();
   return projects.map((project) => ({ slug: project.slug }));
@@ -21,7 +23,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const projects = await getProjects();
   const project = projects.find((item) => item.slug === slug);
-  if (!project) return { title: "Project" };
+  if (!project) notFound();
   return {
     title: project.name,
     description: project.summary,

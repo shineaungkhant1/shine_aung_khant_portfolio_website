@@ -21,10 +21,20 @@ async function readOr<T>(path: string, fallback: T): Promise<T> {
   try {
     const response = await fetch(`${base}${path}`, {
       next: { tags: [PORTFOLIO_CACHE_TAG], revalidate: 30 },
+      signal: AbortSignal.timeout(60_000),
     });
-    if (!response.ok) return fallback;
+    if (!response.ok) {
+      throw new Error(`Portfolio API returned ${response.status} for ${path}`);
+    }
     return (await response.json()) as T;
-  } catch {
+  } catch (error) {
+    // During `next build`, keep seed data if the API is cold. At runtime, fail
+    // the refresh so ISR keeps the last good page instead of republishing
+    // projects the admin already hid.
+    const building = process.env.NEXT_PHASE === "phase-production-build";
+    if (process.env.NODE_ENV === "production" && !building) {
+      throw error;
+    }
     return fallback;
   }
 }

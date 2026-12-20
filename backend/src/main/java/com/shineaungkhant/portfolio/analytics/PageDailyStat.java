@@ -6,10 +6,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "page_daily_stats")
+@Table(
+    name = "page_daily_stats",
+    uniqueConstraints = @UniqueConstraint(name = "uq_page_daily_stats", columnNames = {"stat_day", "path"}))
 public class PageDailyStat {
 
   @Id
@@ -27,6 +30,20 @@ public class PageDailyStat {
 
   @Column(name = "unique_visitors", nullable = false)
   private long uniqueVisitors;
+
+  protected PageDailyStat() {}
+
+  public PageDailyStat(LocalDate day, String path, long views, long uniqueVisitors) {
+    this.day = day;
+    this.path = path;
+    this.views = views;
+    this.uniqueVisitors = uniqueVisitors;
+  }
+
+  public void recordView(long uniqueIncrement) {
+    views += 1;
+    uniqueVisitors += uniqueIncrement;
+  }
 
   public LocalDate getDay() {
     return day;

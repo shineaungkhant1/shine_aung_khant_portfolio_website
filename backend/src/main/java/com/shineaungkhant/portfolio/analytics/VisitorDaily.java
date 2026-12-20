@@ -19,4 +19,11 @@ public class VisitorDaily {
   @Id
   @Column(name = "visitor_hash", nullable = false, length = 64)
   private String visitorHash;
+
+  protected VisitorDaily() {}
+
+  public VisitorDaily(LocalDate day, String visitorHash) {
+    this.day = day;
+    this.visitorHash = visitorHash;
+  }
 }

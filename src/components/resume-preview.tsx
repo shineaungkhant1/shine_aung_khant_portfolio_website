@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowIcon, DownloadIcon } from "@/components/icons";
 
@@ -87,6 +87,7 @@ const pages = [
 ];
 
 const FLIP_MS = 780;
+const PREVIEW_RESUME = "/Shine-Aung-Khant-Resume.pdf";
 
 function PageFace({
   page,
@@ -142,8 +143,11 @@ export function ResumePreview() {
     const onClick = (event: MouseEvent) => {
       const trigger = (event.target as Element | null)?.closest("[data-resume-preview]");
       if (!trigger) return;
-      event.preventDefault();
       const href = trigger.getAttribute("href");
+      if (href && href !== PREVIEW_RESUME) {
+        return;
+      }
+      event.preventDefault();
       if (href) setDownloadHref(href);
       setIndex(0);
       setFromIndex(0);
@@ -155,38 +159,12 @@ export function ResumePreview() {
     return () => document.removeEventListener("click", onClick);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const frame = window.requestAnimationFrame(() => setShown(true));
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    panelRef.current?.focus();
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") close();
-      if (event.key === "ArrowRight") turn(1);
-      if (event.key === "ArrowLeft") turn(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.cancelAnimationFrame(frame);
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
-
-  useEffect(() => {
-    return () => {
-      if (flipTimer.current) window.clearTimeout(flipTimer.current);
-    };
-  }, []);
-
-  function close() {
+  const close = useCallback(() => {
     setShown(false);
     window.setTimeout(() => setOpen(false), 420);
-  }
+  }, []);
 
-  function turn(step: number) {
+  const turn = useCallback((step: number) => {
     if (flipping) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     setIndex((current) => {
@@ -206,7 +184,33 @@ export function ResumePreview() {
       }, FLIP_MS);
       return next;
     });
-  }
+  }, [flipping]);
+
+  useEffect(() => {
+    if (!open) return;
+    const frame = window.requestAnimationFrame(() => setShown(true));
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    panelRef.current?.focus();
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") close();
+      if (event.key === "ArrowRight") turn(1);
+      if (event.key === "ArrowLeft") turn(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [close, open, turn]);
+
+  useEffect(() => {
+    return () => {
+      if (flipTimer.current) window.clearTimeout(flipTimer.current);
+    };
+  }, []);
 
   if (!mounted || !open) return null;
 

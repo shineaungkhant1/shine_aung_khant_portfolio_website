@@ -21,7 +21,7 @@ export function PhotoUploadField({ currentPhoto }: { currentPhoto?: string }) {
       <img
         src={preview}
         alt="Profile portrait preview"
-        className="aspect-[4/5] w-32 rounded-[1.2rem] object-cover object-[center_15%] bg-line"
+        className="aspect-[4/5] w-32 rounded-[1.2rem] object-cover object-center bg-line"
         onError={() => setPreview(fallback)}
       />
       <div className="grid gap-4">

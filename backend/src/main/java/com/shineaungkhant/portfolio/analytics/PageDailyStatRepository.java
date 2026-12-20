@@ -2,26 +2,14 @@ package com.shineaungkhant.portfolio.analytics;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 interface PageDailyStatRepository extends JpaRepository<PageDailyStat, Long> {
 
-  @Modifying
-  @Query(
-      value =
-          """
-          insert into page_daily_stats (stat_day, path, views, unique_visitors)
-          values (:day, :path, 1, :uniqueIncrement)
-          on conflict (stat_day, path) do update set
-            views = page_daily_stats.views + 1,
-            unique_visitors = page_daily_stats.unique_visitors + excluded.unique_visitors
-          """,
-      nativeQuery = true)
-  void upsertView(
-      @Param("day") LocalDate day, @Param("path") String path, @Param("uniqueIncrement") long uniqueIncrement);
+  Optional<PageDailyStat> findByDayAndPath(LocalDate day, String path);
 
   @Query(
       """

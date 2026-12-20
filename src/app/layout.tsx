@@ -17,6 +17,7 @@ const fraunces = Fraunces({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.shineaungkhant.me"),
   title: {
     default: `${profile.name} · Flutter developer`,
     template: `%s · ${profile.name}`,

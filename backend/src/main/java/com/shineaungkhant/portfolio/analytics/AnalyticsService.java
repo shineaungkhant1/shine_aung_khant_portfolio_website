@@ -23,11 +23,14 @@ public class AnalyticsService {
 
   private final PageDailyStatRepository pages;
   private final VisitorDailyRepository visitors;
+  private final AnalyticsWrites writes;
   private final Clock clock;
 
-  public AnalyticsService(PageDailyStatRepository pages, VisitorDailyRepository visitors) {
+  public AnalyticsService(
+      PageDailyStatRepository pages, VisitorDailyRepository visitors, AnalyticsWrites writes) {
     this.pages = pages;
     this.visitors = visitors;
+    this.writes = writes;
     this.clock = Clock.systemUTC();
   }
 
@@ -40,8 +43,32 @@ public class AnalyticsService {
 
     LocalDate day = LocalDate.now(clock);
     String visitorHash = hashVisitor(request.visitorId());
-    boolean firstToday = visitors.insertIfAbsent(day, visitorHash) > 0;
-    pages.upsertView(day, path, firstToday ? 1L : 0L);
+    boolean firstToday = rememberVisitor(day, visitorHash);
+    recordPageView(day, path, firstToday ? 1L : 0L);
+  }
+
+  private boolean rememberVisitor(LocalDate day, String visitorHash) {
+    VisitorDailyId id = new VisitorDailyId(day, visitorHash);
+    if (visitors.existsById(id)) {
+      return false;
+    }
+    return writes.insertVisitor(day, visitorHash);
+  }
+
+  private void recordPageView(LocalDate day, String path, long uniqueIncrement) {
+    pages.findByDayAndPath(day, path).ifPresentOrElse(
+        stat -> {
+          stat.recordView(uniqueIncrement);
+          pages.save(stat);
+        },
+        () -> {
+          if (!writes.insertPage(day, path, uniqueIncrement)) {
+            pages.findByDayAndPath(day, path).ifPresent(stat -> {
+              stat.recordView(uniqueIncrement);
+              pages.save(stat);
+            });
+          }
+        });
   }
 
   @Transactional(readOnly = true)

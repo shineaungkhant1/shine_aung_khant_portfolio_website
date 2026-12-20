@@ -11,6 +11,11 @@ public class VisitorDailyId implements Serializable {
 
   public VisitorDailyId() {}
 
+  public VisitorDailyId(LocalDate day, String visitorHash) {
+    this.day = day;
+    this.visitorHash = visitorHash;
+  }
+
   @Override
   public boolean equals(Object other) {
     if (this == other) {

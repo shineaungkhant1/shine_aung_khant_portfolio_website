@@ -56,7 +56,7 @@ export function HeroPortrait({
           priority
           unoptimized={unoptimized}
           sizes="(min-width: 1024px) 380px, 256px"
-          className="object-cover object-[center_15%]"
+          className="object-cover object-center"
           onError={() => {
             if (current !== FALLBACK) setCurrent(FALLBACK);
           }}

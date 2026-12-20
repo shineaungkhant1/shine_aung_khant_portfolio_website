@@ -43,6 +43,7 @@ function refreshPublicSite() {
   revalidateTag("portfolio");
   revalidatePath("/", "layout");
   revalidatePath("/work");
+  revalidatePath("/work/[slug]", "page");
   revalidatePath("/about");
 }
 
