@@ -21,7 +21,7 @@ export default async function HomePage() {
           <p className="enter text-xs tracking-[0.18em] text-muted uppercase">
             {profile.role} · {profile.location}
           </p>
-          <h1 className="enter enter-1 mt-4 font-serif text-[clamp(2.8rem,10vw,6.4rem)] leading-[0.9] tracking-tight">
+          <h1 className="enter enter-1 shimmer-name mt-4 font-serif text-[clamp(2.8rem,10vw,6.4rem)] leading-[0.9] tracking-tight">
             Shine
             <br />
             Aung Khant
@@ -54,13 +54,17 @@ export default async function HomePage() {
               </a>
             ) : null}
           </div>
+          <a href="#work" className="scroll-cue enter enter-4 mt-10 inline-flex items-center gap-3 text-xs tracking-[0.18em] text-muted uppercase">
+            Scroll
+            <span className="scroll-cue-line" aria-hidden="true" />
+          </a>
         </div>
         <div className="enter enter-4">
           <HeroPortrait src={portrait} alt={`Portrait of ${profile.name}`} caption={portraitCaption} />
         </div>
       </HeroScroll>
 
-      <section className="border-t border-line">
+      <section id="work" className="border-t border-line">
         <div className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
           <div className="flex items-end justify-between gap-6">
             <div>

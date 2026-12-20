@@ -1,4 +1,6 @@
 import { BackgroundWash } from "@/components/background-wash";
+import { SiteCursor } from "@/components/site-cursor";
+import { Starfield } from "@/components/starfield";
 import { ResumePreview } from "@/components/resume-preview";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -13,6 +15,8 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <BackgroundWash />
+      <Starfield />
+      <SiteCursor />
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-30 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"

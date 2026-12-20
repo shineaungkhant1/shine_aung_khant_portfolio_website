@@ -46,11 +46,88 @@ body {
   isolation: isolate;
 }
 
+.starfield {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+html.has-site-cursor,
+html.has-site-cursor * {
+  cursor: none !important;
+}
+
+html.has-site-cursor input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),
+html.has-site-cursor textarea,
+html.has-site-cursor [contenteditable="true"] {
+  cursor: text !important;
+}
+
+.site-cursor {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.site-cursor-arrow,
+.site-cursor-ring,
+.site-cursor-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.site-cursor-arrow {
+  color: var(--ink);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--clay) 55%, transparent));
+  transform-origin: 3px 2px;
+}
+
+.site-cursor-arrow svg {
+  display: block;
+  overflow: visible;
+}
+
+.site-cursor-ring {
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
+  border: 1px solid color-mix(in srgb, var(--clay) 70%, transparent);
+  border-radius: 999px;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--clay) 28%, transparent);
+  transition:
+    opacity 160ms ease,
+    border-color 160ms ease;
+}
+
+.site-cursor-dot {
+  width: 7px;
+  height: 7px;
+  margin: -3.5px 0 0 -3.5px;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--clay) 55%, transparent);
+  opacity: 0;
+}
+
+.site-cursor-dot.is-clay {
+  background: var(--clay);
+}
+
+.site-cursor-dot.is-moss {
+  background: var(--moss);
+}
+
 .wash {
   --wash: 0;
   position: fixed;
   inset: -14%;
-  z-index: -1;
+  z-index: -2;
   pointer-events: none;
   background:
     radial-gradient(ellipse 75% 55% at 8% 0%, color-mix(in srgb, var(--clay) 55%, transparent), transparent 70%),
@@ -160,11 +237,26 @@ a:hover .btn-arrow-left {
 }
 
 .press {
+  position: relative;
+  overflow: hidden;
   transition:
     scale 0.2s cubic-bezier(0.16, 1, 0.3, 1),
     background-color 0.2s ease,
     border-color 0.2s ease,
     color 0.2s ease;
+}
+
+.press::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, color-mix(in srgb, var(--paper) 45%, transparent) 50%, transparent 80%);
+  translate: -120% 0;
+  pointer-events: none;
+}
+
+.press:hover::after {
+  animation: btn-sheen 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .press:active {
@@ -201,6 +293,167 @@ a:hover .btn-arrow-left {
   transform: translateY(-4px);
   border-color: color-mix(in srgb, var(--clay) 45%, var(--line));
   box-shadow: 0 16px 40px color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.card-sheen {
+  overflow: hidden;
+}
+
+.card-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 30%, color-mix(in srgb, var(--clay) 16%, transparent) 50%, transparent 70%);
+  translate: -130% 0;
+  pointer-events: none;
+}
+
+.card-sheen:hover::after {
+  animation: btn-sheen 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.shimmer-name {
+  background: linear-gradient(110deg, var(--ink) 0%, var(--ink) 38%, var(--clay) 50%, var(--ink) 62%, var(--ink) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer-text 5.5s ease-in-out infinite;
+}
+
+.portrait-orbit {
+  position: relative;
+  width: min(100%, 22rem);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  animation: portrait-bob 4.8s ease-in-out infinite alternate;
+}
+
+.portrait-core {
+  position: absolute;
+  inset: 11%;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--line);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay) 70%, transparent), 0 0 34px color-mix(in srgb, var(--clay) 38%, transparent);
+  animation: portrait-glow 3.2s ease-in-out infinite alternate;
+}
+
+.orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--clay) 45%, transparent);
+}
+
+.orbit-a {
+  animation: orbit-spin 16s linear infinite;
+}
+
+.orbit-b {
+  inset: 7%;
+  border-color: color-mix(in srgb, var(--moss) 50%, transparent);
+  animation: orbit-spin 24s linear infinite reverse;
+}
+
+.orbit-dot {
+  position: absolute;
+  top: -4px;
+  left: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--clay);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--clay) 70%, transparent);
+}
+
+.orbit-dot-moss {
+  background: var(--moss);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--moss) 70%, transparent);
+}
+
+.orbit-pulse {
+  position: absolute;
+  inset: 11%;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--clay) 55%, transparent);
+  animation: pulse-ring 2.8s ease-out infinite;
+}
+
+.scroll-cue-line {
+  display: block;
+  width: 1px;
+  height: 2.4rem;
+  background: linear-gradient(var(--clay), transparent);
+  animation: scroll-cue 1.6s ease-in-out infinite;
+}
+
+@keyframes btn-sheen {
+  from {
+    translate: -120% 0;
+  }
+  to {
+    translate: 120% 0;
+  }
+}
+
+@keyframes shimmer-text {
+  0% {
+    background-position: 100% 0;
+  }
+  45% {
+    background-position: 0% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+@keyframes orbit-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes portrait-bob {
+  from {
+    translate: 0 -8px;
+  }
+  to {
+    translate: 0 8px;
+  }
+}
+
+@keyframes portrait-glow {
+  from {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay) 55%, transparent), 0 0 24px color-mix(in srgb, var(--clay) 28%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--clay) 85%, transparent), 0 0 42px color-mix(in srgb, var(--clay) 48%, transparent);
+  }
+}
+
+@keyframes pulse-ring {
+  from {
+    scale: 1;
+    opacity: 0.7;
+  }
+  to {
+    scale: 1.18;
+    opacity: 0;
+  }
+}
+
+@keyframes scroll-cue {
+  0%,
+  100% {
+    opacity: 0.25;
+    scale: 1 0.7;
+  }
+  50% {
+    opacity: 1;
+    scale: 1 1;
+  }
 }
 
 .nav-link {
@@ -529,11 +782,27 @@ a:hover .btn-arrow-left {
   .enter,
   .media-in,
   .hero-scroll,
-  .wash {
+  .wash,
+  .shimmer-name,
+  .portrait-orbit,
+  .portrait-core,
+  .orbit,
+  .orbit-pulse,
+  .scroll-cue-line,
+  .site-cursor {
     animation: none;
     opacity: 1;
     scale: 1;
     translate: none;
+  }
+
+  .site-cursor {
+    display: none;
+  }
+
+  .shimmer-name {
+    color: var(--ink);
+    background: none;
   }
 
   .wash {

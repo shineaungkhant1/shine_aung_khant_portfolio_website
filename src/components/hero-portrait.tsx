@@ -14,7 +14,7 @@ export function HeroPortrait({
   alt?: string;
   caption?: string;
 }) {
-  const frame = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLElement>(null);
   const [current, setCurrent] = useState(src || FALLBACK);
   const unoptimized = current.startsWith("/uploads/");
 
@@ -47,22 +47,31 @@ export function HeroPortrait({
   }, []);
 
   return (
-    <figure className="mx-auto w-full max-w-64 sm:max-w-xs lg:mx-0 lg:max-w-none">
-      <div ref={frame} className="media-in relative aspect-[4/5] overflow-hidden rounded-[1.6rem] bg-line">
-        <Image
-          src={current}
-          alt={alt}
-          fill
-          priority
-          unoptimized={unoptimized}
-          sizes="(min-width: 1024px) 380px, 256px"
-          className="object-cover object-center"
-          onError={() => {
-            if (current !== FALLBACK) setCurrent(FALLBACK);
-          }}
-        />
+    <figure ref={frame} className="mx-auto w-full max-w-72 sm:max-w-xs lg:mx-0 lg:max-w-none">
+      <div className="portrait-orbit media-in">
+        <span className="orbit orbit-a" aria-hidden="true">
+          <span className="orbit-dot" />
+        </span>
+        <span className="orbit orbit-b" aria-hidden="true">
+          <span className="orbit-dot orbit-dot-moss" />
+        </span>
+        <span className="orbit-pulse" aria-hidden="true" />
+        <div className="portrait-core">
+          <Image
+            src={current}
+            alt={alt}
+            fill
+            priority
+            unoptimized={unoptimized}
+            sizes="(min-width: 1024px) 380px, 256px"
+            className="object-cover object-[center_36%]"
+            onError={() => {
+              if (current !== FALLBACK) setCurrent(FALLBACK);
+            }}
+          />
+        </div>
       </div>
-      {caption ? <figcaption className="mt-3 text-sm text-muted">{caption}</figcaption> : null}
+      {caption ? <figcaption className="mt-4 text-center text-sm text-muted lg:text-left">{caption}</figcaption> : null}
     </figure>
   );
 }

@@ -13,7 +13,7 @@ export function ProjectCard({
   featured?: boolean;
 }) {
   return (
-    <article className="card-lift group relative flex h-full flex-col rounded-[1.4rem] border border-line bg-card p-5 sm:p-6">
+    <article className="card-lift card-sheen group relative flex h-full flex-col rounded-[1.4rem] border border-line bg-card p-5 sm:p-6">
       <Link href={`/work/${project.slug}`} className="absolute inset-0 z-[1] rounded-[1.4rem]">
         <span className="sr-only">View {project.name}</span>
       </Link>
