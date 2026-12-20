@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BackgroundWash } from "@/components/background-wash";
-import { OrbitPortrait } from "@/components/orbit-portrait";
 import { Starfield } from "@/components/starfield";
+import { AdminMark } from "@/components/admin/admin-mark";
 import { AdminMobileBar } from "@/components/admin/admin-mobile-bar";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { SubmitButton } from "@/components/admin/submit-button";
@@ -40,9 +40,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
           <aside className="hidden min-w-0 md:sticky md:top-8 md:block md:self-start">
             <div className="rounded-[1.6rem] border border-line bg-card/90 p-5 backdrop-blur-md">
               <div className="flex items-center gap-3">
-                <div className="admin-orbit shrink-0">
-                  <OrbitPortrait size="mark" alt="" />
-                </div>
+                <AdminMark />
                 <div className="min-w-0">
                   <p className="text-xs tracking-[0.16em] text-muted uppercase">Admin</p>
                   <p className="mt-1 font-serif text-2xl tracking-tight">Portfolio</p>

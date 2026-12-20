@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { logout } from "@/app/admin/actions";
+import { AdminMark } from "@/components/admin/admin-mark";
 import { SubmitButton } from "@/components/admin/submit-button";
-import { OrbitPortrait } from "@/components/orbit-portrait";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 export function AdminMobileBar({ links }: { links: { href: string; label: string }[] }) {
@@ -54,9 +54,7 @@ export function AdminMobileBar({ links }: { links: { href: string; label: string
       <header className="admin-mobile-bar sticky top-0 z-40 border-b border-line/80 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur-md md:hidden">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <div className="flex min-w-0 items-center gap-2.5">
-            <span className="admin-orbit shrink-0">
-              <OrbitPortrait size="mark" alt="" />
-            </span>
+            <AdminMark />
             <p className="truncate font-serif text-base tracking-tight">Admin</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
