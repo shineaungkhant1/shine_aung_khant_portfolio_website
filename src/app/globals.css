@@ -22,6 +22,19 @@
   color-scheme: dark;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #141210;
+    --ink: #f4efe6;
+    --muted: #c4b8aa;
+    --line: #322c26;
+    --clay: #f0a48c;
+    --moss: #9dcfb4;
+    --card: #1e1a16;
+    color-scheme: dark;
+  }
+}
+
 @theme inline {
   --color-paper: var(--paper);
   --color-ink: var(--ink);
@@ -149,6 +162,12 @@ html.has-site-cursor [contenteditable="true"] {
 
 [data-theme="dark"] .wash {
   opacity: 0.35;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wash {
+    opacity: 0.35;
+  }
 }
 
 @keyframes wash-drift {
@@ -601,6 +620,13 @@ a:hover .btn-arrow-left {
   color: var(--ink);
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) ::selection {
+    background: #5a3a2c;
+    color: var(--ink);
+  }
+}
+
 :focus-visible {
   outline: 2px solid var(--clay);
   outline-offset: 3px;
@@ -866,6 +892,12 @@ a:hover .btn-arrow-left {
 
   [data-theme="dark"] .wash {
     opacity: 0.14;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .wash {
+      opacity: 0.14;
+    }
   }
 
   *,

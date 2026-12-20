@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-
-type Theme = "light" | "dark";
+import { applyTheme, resolveTheme, type Theme } from "@/lib/theme";
 
 function readTheme(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
@@ -32,15 +31,21 @@ export function ThemeToggle() {
   const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
+    applyTheme(resolveTheme());
     setTheme(readTheme());
+    const observer = new MutationObserver(() => setTheme(readTheme()));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const frame = window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => setAnimate(true));
     });
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   function apply(next: Theme) {
-    document.documentElement.dataset.theme = next;
+    applyTheme(next);
     localStorage.setItem("theme", next);
     flushSync(() => setTheme(next));
   }
