@@ -3,8 +3,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { login } from "@/app/admin/actions";
 import { BackgroundWash } from "@/components/background-wash";
+import { OrbitPortrait } from "@/components/orbit-portrait";
+import { Starfield } from "@/components/starfield";
 import { PendingField, SubmitButton } from "@/components/admin/submit-button";
 import { fieldClass, labelClass, primaryClass } from "@/components/admin/ui";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { isAdmin } from "@/lib/admin-session";
 
 function loginError(error: string) {
@@ -38,10 +41,25 @@ export default async function LoginPage({
   return (
     <>
       <BackgroundWash />
-      <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-5 py-16">
-        <div className="rounded-[1.8rem] border border-line bg-card/95 p-7 shadow-[0_24px_80px_-48px_rgba(28,25,21,0.55)] backdrop-blur-md sm:p-8">
+      <Starfield />
+      <div className="sticky top-0 z-30 border-b border-line/80 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-md items-center justify-between gap-2.5 px-4 sm:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="admin-orbit shrink-0">
+              <OrbitPortrait size="mark" alt="" />
+            </span>
+            <p className="font-serif text-base tracking-tight">Admin</p>
+          </div>
+          <ThemeToggle />
+        </div>
+      </div>
+      <main className="mx-auto flex min-h-[calc(100dvh-3.5rem)] max-w-md flex-col justify-center px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-16">
+        <div className="rounded-[1.8rem] border border-line bg-card/95 p-5 shadow-[0_24px_80px_-48px_rgba(28,25,21,0.55)] backdrop-blur-md sm:p-8">
+          <div className="admin-orbit mb-4">
+            <OrbitPortrait size="page" alt="" />
+          </div>
           <p className="text-xs tracking-[0.16em] text-muted uppercase">Admin</p>
-          <h1 className="mt-3 font-serif text-4xl tracking-tight">Sign in</h1>
+          <h1 className="mt-3 font-serif text-[1.85rem] tracking-tight sm:text-4xl">Sign in</h1>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             Use the portfolio admin password to edit profile, projects, and career details.
           </p>

@@ -96,8 +96,8 @@ export default async function ProfileAdminPage({
           </label>
         </Panel>
 
-        <div className="sticky bottom-4 z-10 flex justify-end">
-          <SubmitButton className={`${primaryClass} shadow-[0_12px_40px_-18px_rgba(28,25,21,0.65)]`} pendingLabel="Saving…">
+        <div className="flex justify-stretch sm:justify-end">
+          <SubmitButton className={`${primaryClass} w-full sm:w-auto`} pendingLabel="Saving…">
             Save profile
           </SubmitButton>
         </div>

@@ -70,6 +70,12 @@ public class Project {
 
   private String playStore;
 
+  @Column(length = 400)
+  private String icon;
+
+  @Column(length = 400)
+  private String cover;
+
   @Column(nullable = false)
   private boolean featured;
 
@@ -127,6 +133,14 @@ public class Project {
     return playStore;
   }
 
+  public String getIcon() {
+    return icon;
+  }
+
+  public String getCover() {
+    return cover;
+  }
+
   public boolean isFeatured() {
     return featured;
   }
@@ -159,7 +173,18 @@ public class Project {
     stack = Clean.list(request.stack());
     appStore = Links.optionalHttps(request.appStore());
     playStore = Links.optionalHttps(request.playStore());
+    if (request.icon() != null) {
+      icon = Links.optionalSitePathOrHttps(request.icon());
+    }
+    if (request.cover() != null) {
+      cover = Links.optionalSitePathOrHttps(request.cover());
+    }
     featured = Boolean.TRUE.equals(request.featured());
     active = request.active() == null || Boolean.TRUE.equals(request.active());
+  }
+
+  public void setMedia(String icon, String cover) {
+    this.icon = icon;
+    this.cover = cover;
   }
 }

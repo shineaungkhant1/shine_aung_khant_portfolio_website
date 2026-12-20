@@ -14,7 +14,8 @@
     { "key": "certificationId", "value": "1" },
     { "key": "deviceId", "value": "postman-device-1" },
     { "key": "accessToken", "value": "" },
-    { "key": "refreshToken", "value": "" }
+    { "key": "refreshToken", "value": "" },
+    { "key": "securityIngestSecret", "value": "local-security-ingest" }
   ],
   "auth": {
     "type": "basic",
@@ -265,7 +266,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"slug\": \"folder-check\",\n  \"name\": \"Folder Check\",\n  \"category\": \"Education\",\n  \"org\": \"Personal\",\n  \"period\": \"2026\",\n  \"summary\": \"A sample project created from Postman.\",\n  \"outcome\": \"Confirms the write API.\",\n  \"points\": [\"Created from the admin API.\"],\n  \"stack\": [\"Flutter\"],\n  \"featured\": false\n}"
+              "raw": "{\n  \"slug\": \"folder-check\",\n  \"name\": \"Folder Check\",\n  \"category\": \"Education\",\n  \"org\": \"Personal\",\n  \"period\": \"2026\",\n  \"summary\": \"A sample project created from Postman.\",\n  \"outcome\": \"Confirms the write API.\",\n  \"points\": [\"Created from the admin API.\"],\n  \"stack\": [\"Flutter\"],\n  \"icon\": \"/uploads/project/folder-check.png\",\n  \"cover\": \"\",\n  \"featured\": false\n}"
             },
             "url": "{{baseUrl}}/api/projects"
           },
@@ -574,6 +575,67 @@
               "originalRequest": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/certifications/1" },
               "status": "No Content",
               "code": 204,
+              "header": [],
+              "body": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Security",
+      "item": [
+        {
+          "name": "Security summary",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/security/summary" },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/security/summary" },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"todayEvents\": 1,\n  \"weekEvents\": 1,\n  \"uniqueIpsToday\": 1,\n  \"uniqueIpsWeek\": 1,\n  \"topTypes\": [{ \"attackType\": \"PATH_PROBE\", \"count\": 1 }],\n  \"topIps\": [{ \"ip\": \"203.0.113.10\", \"count\": 1, \"locationLabel\": \"Local or private network\" }],\n  \"recent\": []\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/security/summary" },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [],
+              "body": ""
+            }
+          ]
+        },
+        {
+          "name": "Report site attack",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Security-Ingest", "value": "{{securityIngestSecret}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source\": \"site\",\n  \"method\": \"GET\",\n  \"path\": \"/.env\",\n  \"query\": \"\",\n  \"ip\": \"203.0.113.10\",\n  \"userAgent\": \"curl/8.0\",\n  \"attackType\": \"PATH_PROBE\",\n  \"severity\": \"medium\",\n  \"detail\": \"Common exploit or admin probe path\"\n}"
+            },
+            "url": "{{baseUrl}}/api/security/report",
+            "auth": { "type": "noauth" }
+          },
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": { "method": "POST", "header": [], "url": "{{baseUrl}}/api/security/report" },
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "401 missing ingest secret",
+              "originalRequest": { "method": "POST", "header": [], "url": "{{baseUrl}}/api/security/report" },
+              "status": "Unauthorized",
+              "code": 401,
               "header": [],
               "body": ""
             }

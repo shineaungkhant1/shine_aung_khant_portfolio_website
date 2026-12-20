@@ -16,5 +16,7 @@ public record ProjectRequest(
     List<@NotBlank @Size(max = 80) String> stack,
     @Size(max = 400) String appStore,
     @Size(max = 400) String playStore,
+    @Size(max = 400) String icon,
+    @Size(max = 400) String cover,
     Boolean featured,
     Boolean active) {}

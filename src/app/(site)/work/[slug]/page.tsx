@@ -47,18 +47,18 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
         All work
       </Link>
       <div className="enter enter-1 mt-6 flex flex-col gap-4 sm:mt-8 sm:flex-row sm:items-end sm:gap-5">
-        <ProjectIcon slug={project.slug} name={project.name} size={88} />
+        <ProjectIcon slug={project.slug} name={project.name} icon={project.icon} size={88} />
         <div className="min-w-0">
           <p className="text-xs tracking-[0.16em] text-muted uppercase">
             {project.category} · {project.period}
           </p>
-          <h1 className="mt-2 font-serif text-[clamp(2.4rem,8vw,5rem)] leading-[0.95] tracking-tight">
+          <h1 className="mt-2 font-serif text-[clamp(2.4rem,8vw,5rem)] leading-[1.05] tracking-tight">
             {project.name}
           </h1>
         </div>
       </div>
       <p className="enter enter-2 mt-5 max-w-2xl text-xl text-muted">{project.summary}</p>
-      <ProjectCover slug={project.slug} name={project.name} />
+      <ProjectCover slug={project.slug} name={project.name} cover={project.cover} />
       <div className="mt-8">
         <StoreLinks project={project} prominent />
       </div>

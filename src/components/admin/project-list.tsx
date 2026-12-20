@@ -29,7 +29,7 @@ export function ProjectList({ projects }: { projects: ApiProject[] }) {
           >
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="truncate font-medium">{project.name}</p>
+                <p className="min-w-0 truncate font-medium">{project.name}</p>
                 {project.featured ? (
                   <span className="rounded-full bg-[color-mix(in_srgb,var(--moss)_16%,transparent)] px-2.5 py-0.5 text-xs text-moss">
                     Featured

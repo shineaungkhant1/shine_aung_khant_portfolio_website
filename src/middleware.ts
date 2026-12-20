@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { detectAttack } from "@/lib/attack-detect";
 
 const ACCESS = "portfolio_access";
 const REFRESH = "portfolio_refresh";
@@ -8,6 +9,7 @@ const ACCESS_MAX_AGE = 15 * 60;
 const REFRESH_MAX_AGE = 60 * 60 * 24 * 14;
 /** Keep well under Vercel's middleware budget; Render cold starts can exceed it. */
 const REFRESH_TIMEOUT_MS = 2_500;
+const REPORT_TIMEOUT_MS = 800;
 
 function expired(token: string | undefined) {
   if (!token) return true;
@@ -27,8 +29,81 @@ function apiBase() {
   return (process.env.API_URL ?? "http://localhost:8080").replace(/\/$/, "");
 }
 
+function ingestSecret() {
+  if (process.env.SECURITY_INGEST_SECRET) return process.env.SECURITY_INGEST_SECRET;
+  return process.env.NODE_ENV === "production" ? "" : "local-security-ingest";
+}
+
+function clientIp(request: NextRequest) {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0]?.trim() || "";
+  return request.headers.get("x-real-ip") ?? request.headers.get("cf-connecting-ip") ?? "";
+}
+
+function decodeHeader(value: string | null) {
+  if (!value) return null;
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
+async function reportAttack(request: NextRequest) {
+  const detected = detectAttack({
+    path: request.nextUrl.pathname,
+    query: request.nextUrl.searchParams.toString(),
+    userAgent: request.headers.get("user-agent"),
+  });
+  if (!detected) return;
+
+  const secret = ingestSecret();
+  if (!secret) return;
+
+  try {
+    await fetch(`${apiBase()}/api/security/report`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Security-Ingest": secret,
+      },
+      body: JSON.stringify({
+        source: "site",
+        method: request.method,
+        path: request.nextUrl.pathname,
+        query: request.nextUrl.searchParams.toString(),
+        ip: clientIp(request),
+        forwardedFor: request.headers.get("x-forwarded-for"),
+        userAgent: request.headers.get("user-agent"),
+        acceptLanguage: request.headers.get("accept-language"),
+        referer: request.headers.get("referer"),
+        host: request.headers.get("host"),
+        originHeader: request.headers.get("origin"),
+        country: decodeHeader(request.headers.get("x-vercel-ip-country")),
+        region: decodeHeader(request.headers.get("x-vercel-ip-country-region")),
+        city: decodeHeader(request.headers.get("x-vercel-ip-city")),
+        latitude: request.headers.get("x-vercel-ip-latitude"),
+        longitude: request.headers.get("x-vercel-ip-longitude"),
+        attackType: detected.attackType,
+        severity: detected.severity,
+        detail: detected.detail,
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(REPORT_TIMEOUT_MS),
+    });
+  } catch {
+    // Attack reporting must never block the public site.
+  }
+}
+
 export async function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith("/admin/login")) {
+  const path = request.nextUrl.pathname;
+  if (!path.startsWith("/admin")) {
+    await reportAttack(request);
+    return NextResponse.next();
+  }
+
+  if (path.startsWith("/admin/login")) {
     return NextResponse.next();
   }
 
@@ -93,5 +168,5 @@ function signedOut(request: NextRequest, error: "session" | "api") {
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|uploads/|projects/|.*\\.(?:png|jpg|jpeg|gif|webp|svg|ico|pdf|txt|xml|woff2?)$).*)"],
 };

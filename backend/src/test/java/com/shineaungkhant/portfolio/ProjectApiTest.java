@@ -28,7 +28,8 @@ class ProjectApiTest {
     mvc.perform(get("/api/projects"))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$[0].slug").value("saytaman"))
-        .andExpect(jsonPath("$[0].featured").value(true));
+        .andExpect(jsonPath("$[0].featured").value(true))
+        .andExpect(jsonPath("$[0].icon").value("/projects/saytaman.png"));
   }
 
   @Test
@@ -42,7 +43,7 @@ class ProjectApiTest {
   @Test
   void adminCanCreateAndDeleteAProject() throws Exception {
     String body = """
-        {"name":"Demo App","category":"Commerce","org":"AXRA Tech","period":"2026","summary":"A demo shopping app","points":["Shipped the cart"],"stack":["Flutter"],"featured":false}
+        {"name":"Demo App","category":"Commerce","org":"AXRA Tech","period":"2026","summary":"A demo shopping app","points":["Shipped the cart"],"stack":["Flutter"],"icon":"/uploads/project/demo.png","featured":false}
         """;
 
     mvc.perform(post("/api/projects")
@@ -50,7 +51,8 @@ class ProjectApiTest {
             .contentType(MediaType.APPLICATION_JSON)
             .content(body))
         .andExpect(status().isCreated())
-        .andExpect(jsonPath("$.slug").value("demo-app"));
+        .andExpect(jsonPath("$.slug").value("demo-app"))
+        .andExpect(jsonPath("$.icon").value("/uploads/project/demo.png"));
 
     mvc.perform(delete("/api/projects/demo-app").with(httpBasic("admin", "changeme")))
         .andExpect(status().isNoContent());

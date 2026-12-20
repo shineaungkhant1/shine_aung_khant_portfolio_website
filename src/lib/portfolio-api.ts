@@ -75,7 +75,7 @@ export function apiDelete(path: string) {
   return request<void>(path, { method: "DELETE" });
 }
 
-export async function apiUpload(file: File, kind: "photo" | "certificate" | "resume") {
+export async function apiUpload(file: File, kind: "photo" | "certificate" | "resume" | "project") {
   if (file.size > 5 * 1024 * 1024) {
     throw new ApiError("File must be 5 MB or smaller", 400);
   }
@@ -120,4 +120,48 @@ export type ApiAnalyticsSummary = {
   weekVisitors: number;
   last7Days: { day: string; views: number; visitors: number }[];
   topPages: { path: string; views: number; uniqueVisitors: number }[];
+};
+
+export type ApiSecurityEvent = {
+  id: number;
+  occurredAt: string;
+  attackType: string;
+  severity: string;
+  method?: string;
+  path?: string;
+  query?: string;
+  status?: number;
+  ip?: string;
+  forwardedFor?: string;
+  country?: string;
+  region?: string;
+  city?: string;
+  latitude?: number;
+  longitude?: number;
+  isp?: string;
+  org?: string;
+  locationLabel?: string;
+  userAgent?: string;
+  deviceType?: string;
+  deviceOs?: string;
+  browser?: string;
+  deviceFingerprint?: string;
+  deviceId?: string;
+  attemptedUsername?: string;
+  acceptLanguage?: string;
+  referer?: string;
+  host?: string;
+  originHeader?: string;
+  source?: string;
+  detail?: string;
+};
+
+export type ApiSecuritySummary = {
+  todayEvents: number;
+  weekEvents: number;
+  uniqueIpsToday: number;
+  uniqueIpsWeek: number;
+  topTypes: { attackType: string; count: number }[];
+  topIps: { ip: string; count: number; locationLabel?: string; latitude?: number; longitude?: number }[];
+  recent: ApiSecurityEvent[];
 };

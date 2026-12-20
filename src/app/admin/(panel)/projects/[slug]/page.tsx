@@ -42,7 +42,7 @@ export default async function EditProjectPage({
         <Panel title="Project details">
           <ProjectFields project={project} />
         </Panel>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-stretch gap-3 sm:justify-between">
           <SubmitButton className={primaryClass} pendingLabel="Saving…">
             Save project
           </SubmitButton>

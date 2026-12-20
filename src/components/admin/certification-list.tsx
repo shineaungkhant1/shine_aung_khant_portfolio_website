@@ -42,7 +42,7 @@ export function CertificationList({ items }: { items: ApiCertification[] }) {
             <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-medium">{item.title}</p>
+                  <p className="font-medium break-words">{item.title}</p>
                   <span className="rounded-full bg-[color-mix(in_srgb,var(--ink)_8%,transparent)] px-2.5 py-0.5 text-xs text-muted">
                     {kind}
                   </span>

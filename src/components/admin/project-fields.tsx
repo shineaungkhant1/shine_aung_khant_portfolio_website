@@ -1,7 +1,9 @@
 import type { Project } from "@/lib/data";
 import { ActiveToggle } from "@/components/admin/active-toggle";
+import { ProjectImageField } from "@/components/admin/project-image-field";
 import { SwitchField } from "@/components/admin/switch-field";
 import { fieldClass, hintClass, labelClass } from "@/components/admin/ui";
+import { projectCoverSrc, projectIconSrc } from "@/components/project-visual";
 
 const categories = ["Streaming", "Commerce", "Education", "Delivery"];
 
@@ -46,6 +48,25 @@ export function ProjectFields({ project }: { project?: Project }) {
           <input className={fieldClass} name="period" required defaultValue={project?.period ?? ""} />
         </label>
       </div>
+
+      <ProjectImageField
+        name="icon"
+        fileName="iconFile"
+        label="App icon"
+        hint="JPG, PNG, or WebP. Shown on project cards and the case study page."
+        current={project ? projectIconSrc(project.slug, project.icon) : ""}
+        previewClass="aspect-square w-32 rounded-[1.15rem] border border-line bg-white object-contain"
+      />
+
+      <ProjectImageField
+        name="cover"
+        fileName="coverFile"
+        clearName="clearCover"
+        label="Cover image"
+        hint="Optional artwork for the project page. Leave empty if the app has no cover."
+        current={project ? projectCoverSrc(project.slug, project.cover) : ""}
+        previewClass="aspect-[16/10] w-32 rounded-[1.15rem] border border-line bg-card object-contain"
+      />
 
       <label className={labelClass}>
         Summary

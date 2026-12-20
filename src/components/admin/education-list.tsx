@@ -24,8 +24,8 @@ export function EducationList({ items }: { items: ApiEducation[] }) {
         >
           <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0">
-              <p className="font-medium">{item.title}</p>
-              <p className="mt-1 text-sm text-muted">
+              <p className="font-medium break-words">{item.title}</p>
+              <p className="mt-1 text-sm break-words text-muted">
                 {item.org} · {item.period}
               </p>
             </div>

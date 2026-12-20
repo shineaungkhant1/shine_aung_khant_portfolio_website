@@ -36,6 +36,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -49,6 +50,8 @@ body {
 .starfield {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
   z-index: -1;
   pointer-events: none;
 }
@@ -58,7 +61,7 @@ html.has-site-cursor * {
   cursor: none !important;
 }
 
-html.has-site-cursor input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]),
+html.has-site-cursor input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]),
 html.has-site-cursor textarea,
 html.has-site-cursor [contenteditable="true"] {
   cursor: text !important;
@@ -67,7 +70,7 @@ html.has-site-cursor [contenteditable="true"] {
 .site-cursor {
   position: fixed;
   inset: 0;
-  z-index: 80;
+  z-index: 2147483000;
   pointer-events: none;
   opacity: 0;
   transition: opacity 150ms ease;
@@ -123,11 +126,18 @@ html.has-site-cursor [contenteditable="true"] {
   background: var(--moss);
 }
 
+.wash-clip {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .wash {
   --wash: 0;
-  position: fixed;
+  position: absolute;
   inset: -14%;
-  z-index: -2;
   pointer-events: none;
   background:
     radial-gradient(ellipse 75% 55% at 8% 0%, color-mix(in srgb, var(--clay) 55%, transparent), transparent 70%),
@@ -318,6 +328,7 @@ a:hover .btn-arrow-left {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  padding-bottom: 0.12em;
   animation: shimmer-text 5.5s ease-in-out infinite;
 }
 
@@ -327,6 +338,51 @@ a:hover .btn-arrow-left {
   aspect-ratio: 1;
   margin-inline: auto;
   animation: portrait-bob 4.8s ease-in-out infinite alternate;
+}
+
+.portrait-orbit-page {
+  width: 7.5rem;
+}
+
+.portrait-orbit-mark {
+  width: 2.35rem;
+  animation: none;
+}
+
+.portrait-orbit-mark .orbit-dot {
+  top: -2px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+}
+
+.portrait-orbit-mark .portrait-core {
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--clay) 70%, transparent), 0 0 12px color-mix(in srgb, var(--clay) 28%, transparent);
+}
+
+.header-orbit,
+.admin-orbit {
+  display: inline-flex;
+}
+
+.admin-main :where(.grid, .flex) > * {
+  min-width: 0;
+}
+
+.admin-main input,
+.admin-main textarea,
+.admin-main select {
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  .portrait-orbit-mark {
+    width: 2rem;
+  }
+}
+
+.page-orbit .portrait-orbit {
+  margin-inline: 0;
 }
 
 .portrait-core {
@@ -378,14 +434,6 @@ a:hover .btn-arrow-left {
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--clay) 55%, transparent);
   animation: pulse-ring 2.8s ease-out infinite;
-}
-
-.scroll-cue-line {
-  display: block;
-  width: 1px;
-  height: 2.4rem;
-  background: linear-gradient(var(--clay), transparent);
-  animation: scroll-cue 1.6s ease-in-out infinite;
 }
 
 @keyframes btn-sheen {
@@ -444,18 +492,6 @@ a:hover .btn-arrow-left {
   }
 }
 
-@keyframes scroll-cue {
-  0%,
-  100% {
-    opacity: 0.25;
-    scale: 1 0.7;
-  }
-  50% {
-    opacity: 1;
-    scale: 1 1;
-  }
-}
-
 .nav-link {
   position: relative;
 }
@@ -510,6 +546,26 @@ a:hover .btn-arrow-left {
 
 .mobile-nav.is-in li:nth-child(4) {
   animation-delay: 0.18s;
+}
+
+.mobile-nav.is-in li:nth-child(5) {
+  animation-delay: 0.24s;
+}
+
+.mobile-nav.is-in li:nth-child(6) {
+  animation-delay: 0.3s;
+}
+
+.mobile-nav.is-in li:nth-child(7) {
+  animation-delay: 0.36s;
+}
+
+.mobile-nav.is-in li:nth-child(8) {
+  animation-delay: 0.42s;
+}
+
+.mobile-nav.is-in li:nth-child(9) {
+  animation-delay: 0.48s;
 }
 
 @keyframes nav-rise {
@@ -788,7 +844,6 @@ a:hover .btn-arrow-left {
   .portrait-core,
   .orbit,
   .orbit-pulse,
-  .scroll-cue-line,
   .site-cursor {
     animation: none;
     opacity: 1;

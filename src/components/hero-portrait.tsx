@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { OrbitPortrait } from "@/components/orbit-portrait";
 
 const FALLBACK = "/portrait.jpg";
 
@@ -15,12 +15,6 @@ export function HeroPortrait({
   caption?: string;
 }) {
   const frame = useRef<HTMLElement>(null);
-  const [current, setCurrent] = useState(src || FALLBACK);
-  const unoptimized = current.startsWith("/uploads/");
-
-  useEffect(() => {
-    setCurrent(src || FALLBACK);
-  }, [src]);
 
   useEffect(() => {
     const node = frame.current;
@@ -48,29 +42,7 @@ export function HeroPortrait({
 
   return (
     <figure ref={frame} className="mx-auto w-full max-w-72 sm:max-w-xs lg:mx-0 lg:max-w-none">
-      <div className="portrait-orbit media-in">
-        <span className="orbit orbit-a" aria-hidden="true">
-          <span className="orbit-dot" />
-        </span>
-        <span className="orbit orbit-b" aria-hidden="true">
-          <span className="orbit-dot orbit-dot-moss" />
-        </span>
-        <span className="orbit-pulse" aria-hidden="true" />
-        <div className="portrait-core">
-          <Image
-            src={current}
-            alt={alt}
-            fill
-            priority
-            unoptimized={unoptimized}
-            sizes="(min-width: 1024px) 380px, 256px"
-            className="object-cover object-[center_36%]"
-            onError={() => {
-              if (current !== FALLBACK) setCurrent(FALLBACK);
-            }}
-          />
-        </div>
-      </div>
+      <OrbitPortrait src={src} alt={alt} size="hero" priority />
       {caption ? <figcaption className="mt-4 text-center text-sm text-muted lg:text-left">{caption}</figcaption> : null}
     </figure>
   );

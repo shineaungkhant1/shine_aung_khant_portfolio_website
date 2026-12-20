@@ -7,7 +7,7 @@ export function AdminNav({ links }: { links: { href: string; label: string }[] }
   const pathname = usePathname();
 
   return (
-    <nav className="flex gap-1 overflow-x-auto pb-1 md:flex-col md:overflow-visible md:pb-0" aria-label="Admin">
+    <nav className="flex flex-col gap-1" aria-label="Admin">
       {links.map((link) => {
         const active = link.href === "/admin" ? pathname === "/admin" : pathname.startsWith(link.href);
         return (
@@ -15,7 +15,7 @@ export function AdminNav({ links }: { links: { href: string; label: string }[] }
             key={link.href}
             href={link.href}
             aria-current={active ? "page" : undefined}
-            className={`shrink-0 rounded-full px-3.5 py-2 text-sm transition duration-200 md:rounded-xl ${
+            className={`rounded-xl px-3.5 py-2 text-sm transition duration-200 ${
               active
                 ? "bg-ink text-paper shadow-[0_10px_30px_-18px_rgba(28,25,21,0.7)]"
                 : "text-muted hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] hover:text-ink"

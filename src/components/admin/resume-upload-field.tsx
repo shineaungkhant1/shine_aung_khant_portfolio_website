@@ -16,7 +16,7 @@ export function ResumeUploadField({ currentResume }: { currentResume?: string | 
 
       <div className="rounded-2xl border border-line bg-paper px-4 py-3">
         {hasResume && !clear ? (
-          <p className="text-sm">
+          <p className="text-sm break-all">
             Current resume:{" "}
             <a
               href={currentResume!}

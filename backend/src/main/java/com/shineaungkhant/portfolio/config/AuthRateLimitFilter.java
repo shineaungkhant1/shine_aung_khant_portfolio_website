@@ -10,9 +10,15 @@ import org.springframework.web.filter.OncePerRequestFilter;
 class AuthRateLimitFilter extends OncePerRequestFilter {
 
   private final AuthRateLimiter limiter;
+  private final com.shineaungkhant.portfolio.security.SecurityEventService events;
 
   AuthRateLimitFilter(AuthRateLimiter limiter) {
+    this(limiter, null);
+  }
+
+  AuthRateLimitFilter(AuthRateLimiter limiter, com.shineaungkhant.portfolio.security.SecurityEventService events) {
     this.limiter = limiter;
+    this.events = events;
   }
 
   @Override
@@ -30,6 +36,9 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
       response.setHeader("Retry-After", "900");
       response.setContentType("application/json");
       response.getWriter().write("{\"error\":\"Too many attempts. Try again later.\"}");
+      if (events != null) {
+        events.recordRequest(request, 429, "RATE_LIMIT", "high", "Admin authentication is locked after repeated failures", "api");
+      }
       return;
     }
 

@@ -31,8 +31,8 @@ export function VisitorsChart({ days }: { days: DayStat[] }) {
   const max = Math.max(1, ...series.flatMap((day) => [day.views, day.visitors]));
 
   return (
-    <div>
-      <div className="flex items-end justify-between gap-3">
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="text-sm font-medium text-ink">Last 7 days</p>
         <div className="flex items-center gap-4 text-xs text-muted">
           <span className="inline-flex items-center gap-1.5">
@@ -46,7 +46,7 @@ export function VisitorsChart({ days }: { days: DayStat[] }) {
         </div>
       </div>
 
-      <div className="mt-5 grid h-48 grid-cols-7 items-end gap-2 sm:gap-3">
+      <div className="mt-5 grid h-48 min-w-0 grid-cols-7 items-end gap-1 sm:gap-3">
         {series.map((day) => {
           const viewsHeight = Math.max(day.views > 0 ? 8 : 2, (day.views / max) * 100);
           const visitorsHeight = Math.max(day.visitors > 0 ? 8 : 2, (day.visitors / max) * 100);

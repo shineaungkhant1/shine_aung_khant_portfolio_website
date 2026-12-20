@@ -32,7 +32,7 @@ class AdminAuditInterceptor implements HandlerInterceptor {
     if (action == null || uri == null || !uri.startsWith("/api/")) {
       return;
     }
-    if (uri.startsWith("/api/auth/") || "/api/analytics/pageview".equals(uri)) {
+    if (uri.startsWith("/api/auth/") || "/api/analytics/pageview".equals(uri) || "/api/security/report".equals(uri)) {
       return;
     }
     String resource = uri.startsWith("/api/sessions") ? "/api/sessions" : uri;

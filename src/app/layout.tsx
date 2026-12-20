@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Outfit } from "next/font/google";
 import Script from "next/script";
+import { SiteCursor } from "@/components/site-cursor";
 import { profile } from "@/lib/data";
 import "./globals.css";
 
@@ -15,6 +16,12 @@ const fraunces = Fraunces({
   subsets: ["latin"],
   variable: "--font-fraunces",
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.shineaungkhant.me"),
@@ -42,6 +49,7 @@ export default function RootLayout({
         <Script id="theme-init" strategy="beforeInteractive">
           {themeScript}
         </Script>
+        <SiteCursor />
         {children}
       </body>
     </html>

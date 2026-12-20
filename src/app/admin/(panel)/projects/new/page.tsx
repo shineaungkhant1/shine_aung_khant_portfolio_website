@@ -17,7 +17,7 @@ export default async function NewProjectPage({
       <div>
         <BackLink href="/admin/projects">Projects</BackLink>
         <div className="mt-4">
-          <PageHeader title="New project" description="Add a case study. Images still live in the public folder." />
+          <PageHeader title="New project" description="Add a case study, then upload an app icon and optional cover image." />
         </div>
       </div>
       <Notice error={query.error} />
@@ -25,7 +25,7 @@ export default async function NewProjectPage({
         <Panel title="Project details">
           <ProjectFields />
         </Panel>
-        <div className="flex justify-end">
+        <div className="flex justify-stretch sm:justify-end">
           <SubmitButton className={primaryClass} pendingLabel="Creating…">
             Create project
           </SubmitButton>

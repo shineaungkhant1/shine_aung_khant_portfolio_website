@@ -16,6 +16,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import com.shineaungkhant.portfolio.auth.AccessTokens;
 import com.shineaungkhant.portfolio.auth.AdminSessionService;
+import com.shineaungkhant.portfolio.security.SecurityEventService;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 
@@ -41,7 +42,9 @@ public class SecurityConfig {
   }
 
   @Bean
-  SecurityFilterChain securityFilterChain(HttpSecurity http, AccessTokens tokens, AdminSessionService sessions) throws Exception {
+  SecurityFilterChain securityFilterChain(
+      HttpSecurity http, AccessTokens tokens, AdminSessionService sessions, SecurityEventService securityEvents)
+      throws Exception {
     return http
         .csrf(csrf -> csrf.disable())
         .cors(Customizer.withDefaults())
@@ -49,8 +52,10 @@ public class SecurityConfig {
         .authorizeHttpRequests(auth -> auth
             .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/refresh", "/api/auth/logout").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/analytics/pageview").permitAll()
+            .requestMatchers(HttpMethod.POST, "/api/security/report").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/auth/session").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/analytics/**").authenticated()
+            .requestMatchers("/api/security/**").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
@@ -59,8 +64,9 @@ public class SecurityConfig {
         // HTTP Basic is test-only. Production admin auth is Bearer session tokens.
         .httpBasic(testing ? Customizer.withDefaults() : httpBasic -> httpBasic.disable())
         .addFilterBefore(new BearerTokenFilter(tokens, sessions), BasicAuthenticationFilter.class)
-        .addFilterBefore(new AuthRateLimitFilter(new AuthRateLimiter()), BasicAuthenticationFilter.class)
+        .addFilterBefore(new AuthRateLimitFilter(new AuthRateLimiter(), securityEvents), BasicAuthenticationFilter.class)
         .addFilterBefore(new PageviewRateLimitFilter(new PageviewRateLimiter()), BasicAuthenticationFilter.class)
+        .addFilterBefore(new SecurityMonitorFilter(securityEvents), BasicAuthenticationFilter.class)
         .addFilterAfter(new SecurityHeadersFilter(production), BasicAuthenticationFilter.class)
         .build();
   }

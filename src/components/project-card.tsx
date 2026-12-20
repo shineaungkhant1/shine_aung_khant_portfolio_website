@@ -23,7 +23,7 @@ export function ProjectCard({
         }`}
       >
         <div className="flex items-start justify-between gap-4">
-          <ProjectIcon slug={project.slug} name={project.name} size={featured ? 84 : 64} />
+          <ProjectIcon slug={project.slug} name={project.name} icon={project.icon} size={featured ? 84 : 64} />
           {!featured ? (
             <p className="text-xs tracking-[0.16em] text-muted uppercase">
               {index !== undefined ? `${String(index).padStart(2, "0")} · ` : ""}
@@ -35,7 +35,7 @@ export function ProjectCard({
           {featured ? (
             <p className="text-xs tracking-[0.16em] text-muted uppercase">{project.category}</p>
           ) : null}
-          <h3 className="mt-1 font-serif text-[1.7rem] leading-tight tracking-tight transition-colors duration-300 group-hover:text-clay sm:text-3xl">
+          <h3 className="mt-1 font-serif text-[1.7rem] leading-snug tracking-tight transition-colors duration-300 group-hover:text-clay sm:text-3xl">
             {project.name}
           </h3>
           <p className={`mt-2 text-muted ${featured ? "max-w-2xl" : "line-clamp-3"}`}>{project.summary}</p>

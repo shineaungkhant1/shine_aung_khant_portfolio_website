@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { OrbitPortrait } from "@/components/orbit-portrait";
 import { ThemeToggle } from "@/components/theme-toggle";
 
 const links = [
@@ -11,7 +12,7 @@ const links = [
   { href: "/#contact", label: "Contact" },
 ];
 
-export function SiteHeader({ resumeHref }: { resumeHref?: string }) {
+export function SiteHeader({ resumeHref, portrait }: { resumeHref?: string; portrait?: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -130,10 +131,13 @@ export function SiteHeader({ resumeHref }: { resumeHref?: string }) {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5">
         <Link
           href="/"
-          className="min-w-0 truncate font-serif text-base tracking-tight sm:text-lg"
+          className="flex min-w-0 items-center gap-2.5"
           onClick={() => setOpen(false)}
         >
-          Shine Aung Khant
+          <span className="header-orbit shrink-0">
+            <OrbitPortrait src={portrait} alt="" size="mark" />
+          </span>
+          <span className="truncate font-serif text-base tracking-tight sm:text-lg">Shine Aung Khant</span>
         </Link>
         <div className="flex shrink-0 items-center gap-1 sm:gap-5">
           <nav

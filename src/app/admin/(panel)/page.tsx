@@ -9,6 +9,7 @@ import {
   type ApiEducation,
   type ApiExperience,
   type ApiProject,
+  type ApiSecuritySummary,
 } from "@/lib/portfolio-api";
 
 export const dynamic = "force-dynamic";
@@ -22,14 +23,25 @@ const emptyAnalytics: ApiAnalyticsSummary = {
   topPages: [],
 };
 
+const emptySecurity: ApiSecuritySummary = {
+  todayEvents: 0,
+  weekEvents: 0,
+  uniqueIpsToday: 0,
+  uniqueIpsWeek: 0,
+  topTypes: [],
+  topIps: [],
+  recent: [],
+};
+
 export default async function AdminHomePage() {
   try {
-    const [projects, experience, education, certifications, analytics] = await Promise.all([
+    const [projects, experience, education, certifications, analytics, security] = await Promise.all([
       apiGet<ApiProject[]>("/api/projects"),
       apiGet<ApiExperience[]>("/api/experience"),
       apiGet<ApiEducation[]>("/api/education"),
       apiGet<ApiCertification[]>("/api/certifications"),
       apiGet<ApiAnalyticsSummary>("/api/analytics/summary").catch(() => emptyAnalytics),
+      apiGet<ApiSecuritySummary>("/api/security/summary").catch(() => emptySecurity),
     ]);
 
     const featured = projects.filter((project) => project.featured).length;
@@ -101,18 +113,20 @@ export default async function AdminHomePage() {
             ))}
           </div>
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-[1.35fr_0.65fr]">
-            <VisitorsChart days={analytics.last7Days} />
+          <div className="mt-6 grid min-w-0 gap-6 lg:grid-cols-[1.35fr_0.65fr]">
+            <div className="min-w-0">
+              <VisitorsChart days={analytics.last7Days} />
+            </div>
 
-            <div>
+            <div className="min-w-0">
               <p className="text-sm font-medium text-ink">Top pages</p>
               {analytics.topPages.length === 0 ? (
                 <p className="mt-4 text-sm text-muted">No public visits recorded yet.</p>
               ) : (
                 <ul className="mt-4 grid gap-3">
                   {analytics.topPages.map((page) => (
-                    <li key={page.path} className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="truncate font-medium text-ink">{page.path}</span>
+                    <li key={page.path} className="flex flex-col gap-1 text-sm sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                      <span className="min-w-0 truncate font-medium text-ink">{page.path}</span>
                       <span className="shrink-0 text-muted">
                         {page.views} views · {page.uniqueVisitors} visitors
                       </span>
@@ -121,6 +135,30 @@ export default async function AdminHomePage() {
                 </ul>
               )}
             </div>
+          </div>
+        </Panel>
+
+        <Panel
+          title="Security"
+          description="Attack attempts against the site and API. Open Security for IP, location, device, and request details."
+        >
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { label: "Events today", value: security.todayEvents },
+              { label: "Events · 7 days", value: security.weekEvents },
+              { label: "Unique IPs today", value: security.uniqueIpsToday },
+              { label: "Unique IPs · 7 days", value: security.uniqueIpsWeek },
+            ].map((stat) => (
+              <div key={stat.label} className="rounded-2xl border border-line bg-paper/70 px-4 py-4">
+                <p className="text-xs tracking-[0.14em] text-muted uppercase">{stat.label}</p>
+                <p className="mt-3 font-serif text-4xl tracking-tight">{stat.value}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5">
+            <Link href="/admin/security" className={secondaryClass}>
+              Open security log
+            </Link>
           </div>
         </Panel>
 

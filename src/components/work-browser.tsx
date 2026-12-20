@@ -38,30 +38,27 @@ export function WorkBrowser({ projects }: { projects: Project[] }) {
   return (
     <div>
       <div className="sticky top-16 z-20 -mx-5 border-b border-line bg-paper/90 px-5 py-3 backdrop-blur-md">
-        <div className="flex items-center gap-3">
-          <div className="no-scrollbar flex flex-1 gap-2 overflow-x-auto" role="tablist" aria-label="Filter projects">
-            {categories.map((category) => {
-              const selected = filter === category;
-              const count =
-                category === "All" ? projects.length : projects.filter((project) => project.category === category).length;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => select(category)}
-                  className={`press h-10 shrink-0 rounded-full border px-3 text-sm ${
-                    selected ? "border-ink bg-ink text-paper" : "border-line text-muted hover:text-ink"
-                  }`}
-                >
-                  {category}
-                  <span className={`ml-1.5 tabular-nums ${selected ? "text-paper/70" : "text-muted"}`}>{count}</span>
-                </button>
-              );
-            })}
-          </div>
-          <p className="shrink-0 text-sm text-muted tabular-nums">{visible.length}</p>
+        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter projects">
+          {categories.map((category) => {
+            const selected = filter === category;
+            const count =
+              category === "All" ? projects.length : projects.filter((project) => project.category === category).length;
+            return (
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => select(category)}
+                className={`press h-10 shrink-0 rounded-full border px-3 text-sm whitespace-nowrap ${
+                  selected ? "border-ink bg-ink text-paper" : "border-line text-muted hover:text-ink"
+                }`}
+              >
+                {category}
+                <span className={`ml-1.5 tabular-nums ${selected ? "text-paper/70" : "text-muted"}`}>{count}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 

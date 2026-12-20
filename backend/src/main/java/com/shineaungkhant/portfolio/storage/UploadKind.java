@@ -8,7 +8,8 @@ public enum UploadKind {
   CERTIFICATE(
       Set.of("application/pdf", "image/jpeg", "image/png", "image/webp"),
       Set.of("pdf", "jpg", "jpeg", "png", "webp")),
-  RESUME(Set.of("application/pdf"), Set.of("pdf"));
+  RESUME(Set.of("application/pdf"), Set.of("pdf")),
+  PROJECT(Set.of("image/jpeg", "image/png", "image/webp"), Set.of("jpg", "jpeg", "png", "webp"));
 
   private final Set<String> contentTypes;
   private final Set<String> extensions;
@@ -37,7 +38,7 @@ public enum UploadKind {
     try {
       return UploadKind.valueOf(value.trim().toUpperCase(Locale.ROOT));
     } catch (IllegalArgumentException exception) {
-      throw new IllegalArgumentException("Upload kind must be photo, certificate, or resume");
+      throw new IllegalArgumentException("Upload kind must be photo, certificate, resume, or project");
     }
   }
 }

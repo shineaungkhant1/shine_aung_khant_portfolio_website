@@ -6,7 +6,7 @@ const TRAIL = 12;
 const INTERACTIVE =
   "a, button, summary, label, select, [role='button'], [role='tab'], [data-resume-preview]";
 const TEXT_FIELD =
-  'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]), textarea, [contenteditable="true"]';
+  'input:not([type="button"]):not([type="submit"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), textarea, [contenteditable="true"]';
 
 type Point = { x: number; y: number };
 
@@ -38,6 +38,12 @@ export function SiteCursor() {
     const setVisible = (next: boolean) => {
       host.style.opacity = next && !text ? "1" : "0";
       root.classList.toggle("has-site-cursor", next && !text);
+    };
+
+    const readTarget = (target: EventTarget | null) => {
+      const node = target instanceof Element ? target : null;
+      text = Boolean(node?.closest(TEXT_FIELD));
+      hover = !text && Boolean(node?.closest(INTERACTIVE));
     };
 
     const paint = () => {
@@ -81,27 +87,31 @@ export function SiteCursor() {
       if (!frame) frame = window.requestAnimationFrame(tick);
     };
 
-    const onPointerMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+    const onPointerMove = (event: PointerEvent | MouseEvent) => {
+      if ("pointerType" in event && event.pointerType && event.pointerType !== "mouse") return;
       const next = { x: event.clientX, y: event.clientY };
       if (!pointer) ringPos = { ...next };
       pointer = next;
-      const target = event.target instanceof Element ? event.target : null;
-      text = Boolean(target?.closest(TEXT_FIELD));
-      hover = !text && Boolean(target?.closest(INTERACTIVE));
+      readTarget(document.elementFromPoint(next.x, next.y) ?? event.target);
       setVisible(true);
       paint();
       start();
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse") return;
+      if (event.pointerType && event.pointerType !== "mouse") return;
       pressed = true;
       paint();
     };
 
     const onPointerUp = () => {
       pressed = false;
+      paint();
+    };
+
+    const onScroll = () => {
+      if (!pointer) return;
+      readTarget(document.elementFromPoint(pointer.x, pointer.y));
       paint();
     };
 
@@ -112,18 +122,24 @@ export function SiteCursor() {
       root.classList.remove("has-site-cursor");
     };
 
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    window.addEventListener("pointerdown", onPointerDown);
-    window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointermove", onPointerMove, { passive: true, capture: true });
+    window.addEventListener("mousemove", onPointerMove, { passive: true, capture: true });
+    window.addEventListener("pointerdown", onPointerDown, { capture: true });
+    window.addEventListener("pointerup", onPointerUp, { capture: true });
+    window.addEventListener("scroll", onScroll, { passive: true, capture: true });
     window.addEventListener("touchstart", onTouch, { passive: true });
     document.documentElement.addEventListener("mouseleave", onLeave);
+    document.addEventListener("mouseenter", onPointerMove);
 
     return () => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerdown", onPointerDown);
-      window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointermove", onPointerMove, true);
+      window.removeEventListener("mousemove", onPointerMove, true);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+      window.removeEventListener("pointerup", onPointerUp, true);
+      window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("touchstart", onTouch);
       document.documentElement.removeEventListener("mouseleave", onLeave);
+      document.removeEventListener("mouseenter", onPointerMove);
       root.classList.remove("has-site-cursor");
       if (frame) window.cancelAnimationFrame(frame);
     };

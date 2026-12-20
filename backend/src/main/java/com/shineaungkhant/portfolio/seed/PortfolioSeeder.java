@@ -18,11 +18,13 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
+@Order(10)
 public class PortfolioSeeder implements ApplicationRunner {
 
   private final ObjectMapper mapper;
@@ -105,6 +107,8 @@ public class PortfolioSeeder implements ApplicationRunner {
         strings(node, "stack"),
         text(node, "appStore"),
         text(node, "playStore"),
+        text(node, "icon"),
+        text(node, "cover"),
         node.path("featured").asBoolean(false),
         node.path("active").asBoolean(true));
   }

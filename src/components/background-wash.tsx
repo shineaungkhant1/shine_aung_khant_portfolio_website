@@ -33,5 +33,9 @@ export function BackgroundWash() {
     };
   }, []);
 
-  return <div ref={ref} className="wash" aria-hidden="true" />;
+  return (
+    <div className="wash-clip" aria-hidden="true">
+      <div ref={ref} className="wash" />
+    </div>
+  );
 }

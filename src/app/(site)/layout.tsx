@@ -1,5 +1,5 @@
 import { BackgroundWash } from "@/components/background-wash";
-import { SiteCursor } from "@/components/site-cursor";
+import { PageOrbit } from "@/components/page-orbit";
 import { Starfield } from "@/components/starfield";
 import { ResumePreview } from "@/components/resume-preview";
 import { SiteFooter } from "@/components/site-footer";
@@ -16,14 +16,14 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
     <>
       <BackgroundWash />
       <Starfield />
-      <SiteCursor />
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-30 focus:bg-ink focus:px-3 focus:py-2 focus:text-paper"
       >
         Skip to content
       </a>
-      <SiteHeader resumeHref={profile.resume || undefined} />
+      <SiteHeader resumeHref={profile.resume || undefined} portrait={profile.photo || "/portrait.jpg"} />
+      <PageOrbit src={profile.photo || "/portrait.jpg"} alt={`Portrait of ${profile.name}`} />
       <main id="content">{children}</main>
       <SiteFooter />
       <ResumePreview />

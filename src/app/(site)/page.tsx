@@ -21,7 +21,7 @@ export default async function HomePage() {
           <p className="enter text-xs tracking-[0.18em] text-muted uppercase">
             {profile.role} · {profile.location}
           </p>
-          <h1 className="enter enter-1 shimmer-name mt-4 font-serif text-[clamp(2.8rem,10vw,6.4rem)] leading-[0.9] tracking-tight">
+          <h1 className="enter enter-1 shimmer-name mt-4 font-serif text-[clamp(2.8rem,10vw,6.4rem)] leading-[1.05] tracking-tight">
             Shine
             <br />
             Aung Khant
@@ -54,10 +54,6 @@ export default async function HomePage() {
               </a>
             ) : null}
           </div>
-          <a href="#work" className="scroll-cue enter enter-4 mt-10 inline-flex items-center gap-3 text-xs tracking-[0.18em] text-muted uppercase">
-            Scroll
-            <span className="scroll-cue-line" aria-hidden="true" />
-          </a>
         </div>
         <div className="enter enter-4">
           <HeroPortrait src={portrait} alt={`Portrait of ${profile.name}`} caption={portraitCaption} />
@@ -70,6 +66,9 @@ export default async function HomePage() {
             <div>
               <p className="text-xs tracking-[0.16em] text-muted uppercase">Selected work</p>
               <h2 className="mt-2 font-serif text-3xl tracking-tight sm:text-4xl">Apps people can download</h2>
+              <p className="mt-3 max-w-xl text-sm text-muted sm:text-base">
+                Featured releases from the full catalog. Open a project for the case study, or browse every app.
+              </p>
             </div>
             <Link href="/work" className="inline-flex shrink-0 items-center gap-1.5 text-sm text-clay">
               All projects

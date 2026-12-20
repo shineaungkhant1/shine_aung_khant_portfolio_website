@@ -157,7 +157,20 @@ export async function saveProfile(formData: FormData) {
   });
 }
 
-function projectBody(formData: FormData) {
+async function projectBody(formData: FormData) {
+  const uploadedIcon = file(formData, "iconFile");
+  const uploadedCover = file(formData, "coverFile");
+  const clearCover = text(formData, "clearCover") === "1";
+  const icon = uploadedIcon ? (await apiUpload(uploadedIcon, "project")).url : text(formData, "icon") || undefined;
+  let cover: string | undefined;
+  if (clearCover && !uploadedCover) {
+    cover = undefined;
+  } else if (uploadedCover) {
+    cover = (await apiUpload(uploadedCover, "project")).url;
+  } else {
+    cover = text(formData, "cover") || undefined;
+  }
+
   return {
     slug: text(formData, "slug"),
     name: text(formData, "name"),
@@ -170,6 +183,8 @@ function projectBody(formData: FormData) {
     stack: lines(formData, "stack"),
     appStore: text(formData, "appStore"),
     playStore: text(formData, "playStore"),
+    icon: icon ?? "",
+    cover: cover ?? "",
     featured: checked(formData, "featured"),
     active: checked(formData, "active"),
   };
@@ -178,7 +193,7 @@ function projectBody(formData: FormData) {
 export async function createProject(formData: FormData) {
   await requireAdmin();
   try {
-    const project = await apiSend<ApiProject>("/api/projects", "POST", projectBody(formData));
+    const project = await apiSend<ApiProject>("/api/projects", "POST", await projectBody(formData));
     refreshPublicSite();
     redirect(`/admin/projects/${project.slug}?saved=1`);
   } catch (error) {
@@ -191,7 +206,7 @@ export async function updateProject(formData: FormData) {
   const slug = text(formData, "originalSlug");
   await requireAdmin();
   try {
-    const project = await apiSend<ApiProject>(`/api/projects/${slug}`, "PUT", projectBody(formData));
+    const project = await apiSend<ApiProject>(`/api/projects/${slug}`, "PUT", await projectBody(formData));
     refreshPublicSite();
     redirect(`/admin/projects/${project.slug}?saved=1`);
   } catch (error) {
@@ -216,6 +231,8 @@ export async function toggleProjectActive(slug: string, active: boolean) {
       stack: project.stack,
       appStore: project.appStore ?? "",
       playStore: project.playStore ?? "",
+      icon: project.icon ?? "",
+      cover: project.cover ?? "",
       featured: Boolean(project.featured),
       active,
     });

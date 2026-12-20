@@ -51,6 +51,8 @@ export type Project = {
   stack: string[];
   appStore?: string;
   playStore?: string;
+  icon?: string;
+  cover?: string;
   featured?: boolean;
   active?: boolean;
 };
