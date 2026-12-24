@@ -60,12 +60,13 @@ export function Starfield() {
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = document.documentElement.clientWidth;
-      height = document.documentElement.clientHeight;
+      const viewport = window.visualViewport;
+      width = Math.max(1, Math.round(viewport?.width || document.documentElement.clientWidth));
+      height = Math.max(1, Math.round(viewport?.height || document.documentElement.clientHeight));
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
-      canvas.style.width = "100%";
-      canvas.style.height = "100%";
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const count = Math.round(Math.min(160, Math.max(70, (width * height) / 14000)));
       stars = Array.from({ length: count }, () => ({
@@ -153,12 +154,16 @@ export function Starfield() {
     resize();
     draw(0);
     window.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("resize", resize);
+    window.visualViewport?.addEventListener("scroll", resize);
     window.addEventListener("pointermove", onPointer, { passive: true });
     const observer = new MutationObserver(onTheme);
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     return () => {
       window.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("resize", resize);
+      window.visualViewport?.removeEventListener("scroll", resize);
       window.removeEventListener("pointermove", onPointer);
       observer.disconnect();
       if (frame) window.cancelAnimationFrame(frame);

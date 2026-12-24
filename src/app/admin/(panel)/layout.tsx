@@ -34,6 +34,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
     <>
       <BackgroundWash />
       <Starfield />
+      <div className="site-content">
       <AdminMobileBar links={links} />
       <div className="mx-auto min-h-screen w-full max-w-6xl px-4 py-5 sm:px-5 md:py-10">
         <div className="grid min-w-0 grid-cols-1 gap-6 md:grid-cols-[15rem_minmax(0,1fr)] md:gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -70,6 +71,7 @@ export default async function AdminPanelLayout({ children }: { children: React.R
 
           <main className="admin-main min-w-0 pb-[max(2.5rem,env(safe-area-inset-bottom))]">{children}</main>
         </div>
+      </div>
       </div>
     </>
   );

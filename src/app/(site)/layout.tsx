@@ -22,10 +22,12 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       >
         Skip to content
       </a>
-      <SiteHeader resumeHref={profile.resume || undefined} portrait={profile.photo || "/portrait.jpg"} />
-      <PageOrbit src={profile.photo || "/portrait.jpg"} alt={`Portrait of ${profile.name}`} />
-      <main id="content">{children}</main>
-      <SiteFooter />
+      <div className="site-content">
+        <SiteHeader resumeHref={profile.resume || undefined} portrait={profile.photo || "/portrait.jpg"} />
+        <PageOrbit src={profile.photo || "/portrait.jpg"} alt={`Portrait of ${profile.name}`} />
+        <main id="content">{children}</main>
+        <SiteFooter />
+      </div>
       <ResumePreview />
       <VisitorTracker />
     </>

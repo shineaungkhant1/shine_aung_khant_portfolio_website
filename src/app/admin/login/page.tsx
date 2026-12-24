@@ -42,6 +42,7 @@ export default async function LoginPage({
     <>
       <BackgroundWash />
       <Starfield />
+      <div className="site-content">
       <div className="sticky top-0 z-30 border-b border-line/80 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-md items-center justify-between gap-2.5 px-4 sm:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -93,6 +94,7 @@ export default async function LoginPage({
           </Link>
         </p>
       </main>
+      </div>
     </>
   );
 }

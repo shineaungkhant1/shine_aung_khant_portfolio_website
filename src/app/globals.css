@@ -50,6 +50,7 @@
 html {
   scroll-behavior: smooth;
   overflow-x: clip;
+  max-width: 100%;
 }
 
 body {
@@ -58,15 +59,31 @@ body {
   font-family: var(--font-sans);
   overflow-x: clip;
   isolation: isolate;
+  max-width: 100%;
+  min-width: 0;
+}
+
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+.site-content {
+  position: relative;
+  z-index: 1;
 }
 
 .starfield {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
   height: 100%;
-  z-index: -1;
+  height: 100dvh;
+  z-index: 0;
   pointer-events: none;
+  max-width: none;
 }
 
 html.has-site-cursor,
@@ -141,8 +158,12 @@ html.has-site-cursor [contenteditable="true"] {
 
 .wash-clip {
   position: fixed;
-  inset: 0;
-  z-index: -2;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
 }
@@ -183,13 +204,11 @@ html.has-site-cursor [contenteditable="true"] {
 
 @keyframes rise {
   from {
-    opacity: 0;
-    translate: 0 2.75rem;
-    scale: 0.96;
+    translate: 0 1.35rem;
+    scale: 0.985;
   }
   to {
-    opacity: 1;
-    translate: 0 0;
+    translate: none;
     scale: 1;
   }
 }
@@ -203,20 +222,8 @@ html.has-site-cursor [contenteditable="true"] {
   }
 }
 
-@keyframes enter {
-  from {
-    opacity: 0;
-    translate: 0 0.7rem;
-  }
-  to {
-    opacity: 1;
-    /* none, not 0 0: a retained translate traps position:fixed descendants. */
-    translate: none;
-  }
-}
-
 .page-enter {
-  animation: enter 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
+  opacity: 1;
 }
 
 .enter {
@@ -292,16 +299,25 @@ a:hover .btn-arrow-left {
   scale: 0.97;
 }
 
-.reveal {
-  animation: rise linear both;
-  animation-timeline: view();
-  animation-range: entry 0% cover 42%;
+.reveal,
+.media-in {
+  opacity: 1;
 }
 
-.media-in {
-  animation: settle linear both;
-  animation-timeline: view();
-  animation-range: entry 0% cover 50%;
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 42%;
+    }
+
+    .media-in {
+      animation: settle linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+  }
 }
 
 .hero-scroll {
@@ -875,6 +891,13 @@ a:hover .btn-arrow-left {
     opacity: 1;
     scale: 1;
     translate: none;
+  }
+
+  .page-enter,
+  .enter,
+  .reveal,
+  .media-in {
+    opacity: 1;
   }
 
   .site-cursor {

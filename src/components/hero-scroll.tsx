@@ -34,7 +34,7 @@ export function HeroScroll({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <section ref={ref} className="hero-scroll mx-auto grid max-w-6xl items-center gap-8 px-5 pt-8 pb-10 sm:gap-12 sm:pt-12 sm:pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:pt-16">
+    <section ref={ref} className="hero-scroll mx-auto grid max-w-6xl items-center gap-8 px-5 pt-8 pb-10 sm:gap-12 sm:pt-12 sm:pb-12 lg:grid-cols-[1.15fr_0.85fr] lg:pt-16 [&>*]:min-w-0">
       {children}
     </section>
   );

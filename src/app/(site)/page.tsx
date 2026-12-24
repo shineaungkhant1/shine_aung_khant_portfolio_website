@@ -62,7 +62,7 @@ export default async function HomePage() {
 
       <section id="work" className="border-t border-line">
         <div className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
-          <div className="flex items-end justify-between gap-6">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
             <div>
               <p className="text-xs tracking-[0.16em] text-muted uppercase">Selected work</p>
               <h2 className="mt-2 font-serif text-3xl tracking-tight sm:text-4xl">Apps people can download</h2>

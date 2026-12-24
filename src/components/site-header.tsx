@@ -31,19 +31,33 @@ export function SiteHeader({ resumeHref, portrait }: { resumeHref?: string; port
     if (open) {
       setMounted(true);
       const frame = window.requestAnimationFrame(() => setShown(true));
-      document.body.style.overflow = "hidden";
+      const scrollY = window.scrollY;
+      document.body.style.position = "fixed";
+      document.body.style.top = `-${scrollY}px`;
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      document.body.style.width = "100%";
       main?.setAttribute("inert", "");
       footer?.setAttribute("inert", "");
       return () => {
         window.cancelAnimationFrame(frame);
-        document.body.style.overflow = "";
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        document.body.style.width = "";
+        window.scrollTo(0, scrollY);
         main?.removeAttribute("inert");
         footer?.removeAttribute("inert");
       };
     }
 
     setShown(false);
-    document.body.style.overflow = "";
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
     main?.removeAttribute("inert");
     footer?.removeAttribute("inert");
     const timer = window.setTimeout(() => setMounted(false), 220);
@@ -123,7 +137,7 @@ export function SiteHeader({ resumeHref, portrait }: { resumeHref?: string; port
 
   return (
     <>
-    <header className="sticky top-0 z-40">
+    <header className="sticky top-0 z-40 pt-[env(safe-area-inset-top)]">
       <div className="relative border-b border-line/80 bg-paper/90 backdrop-blur-md">
       <div className="absolute inset-x-0 top-0 h-0.5 bg-line/70" aria-hidden="true">
         <div ref={progress} className="h-full origin-left bg-clay" style={{ transform: "scaleX(0)" }} />
@@ -197,7 +211,7 @@ export function SiteHeader({ resumeHref, portrait }: { resumeHref?: string; port
     </header>
       {mounted ? (
         <div
-          className={`mobile-nav fixed inset-x-0 top-16 bottom-0 z-30 bg-paper/95 backdrop-blur-md transition duration-200 md:hidden ${
+          className={`mobile-nav fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] bottom-0 z-30 overflow-y-auto bg-paper/95 backdrop-blur-md transition duration-200 md:hidden ${
             shown ? "is-in opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
