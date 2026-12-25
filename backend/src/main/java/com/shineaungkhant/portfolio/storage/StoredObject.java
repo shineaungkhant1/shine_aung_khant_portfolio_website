@@ -3,7 +3,6 @@ package com.shineaungkhant.portfolio.storage;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
-import jakarta.persistence.Lob;
 import jakarta.persistence.Table;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
@@ -22,9 +21,8 @@ public class StoredObject {
   @Column(name = "size_bytes", nullable = false)
   private long sizeBytes;
 
-  @Lob
   @JdbcTypeCode(SqlTypes.VARBINARY)
-  @Column(nullable = false)
+  @Column(nullable = false, length = 5 * 1024 * 1024)
   private byte[] data;
 
   protected StoredObject() {}
