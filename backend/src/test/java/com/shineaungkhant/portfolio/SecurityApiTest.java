@@ -87,7 +87,7 @@ class SecurityApiTest {
 
     mvc.perform(get("/api/security/summary").with(httpBasic("admin", "changeme")))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.recent[?(@.attackType=='AUTH_FAILURE')].attemptedUsername").value("admin"))
+        .andExpect(jsonPath("$.recent[?(@.deviceId=='test-device-1')].attemptedUsername").value("admin"))
         .andExpect(jsonPath("$.recent[?(@.detail=='wrong-password')]").isEmpty());
   }
 }
