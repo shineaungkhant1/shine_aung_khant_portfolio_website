@@ -69,6 +69,7 @@ public class SecurityConfig {
         .httpBasic(testing ? Customizer.withDefaults() : httpBasic -> httpBasic.disable())
         .addFilterBefore(new BearerTokenFilter(tokens, sessions), BasicAuthenticationFilter.class)
         .addFilterBefore(new AuthRateLimitFilter(new AuthRateLimiter(), securityEvents), BasicAuthenticationFilter.class)
+        .addFilterBefore(new ClientIpFilter(securityEvents), AuthRateLimitFilter.class)
         .addFilterBefore(new PageviewRateLimitFilter(new PageviewRateLimiter()), BasicAuthenticationFilter.class)
         .addFilterBefore(new ProbeBlockFilter(securityEvents), BasicAuthenticationFilter.class)
         .addFilterBefore(new SecurityMonitorFilter(securityEvents), BasicAuthenticationFilter.class)

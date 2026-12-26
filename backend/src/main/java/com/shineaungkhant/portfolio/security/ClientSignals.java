@@ -9,9 +9,16 @@ import java.util.Locale;
 
 public final class ClientSignals {
 
+  public static final String CLIENT_IP_ATTR = "portfolio.clientIp";
+  public static final String SITE_CLIENT_IP_HEADER = "X-Portfolio-Client-IP";
+
   private ClientSignals() {}
 
   public static String ip(HttpServletRequest request) {
+    Object attributed = request.getAttribute(CLIENT_IP_ATTR);
+    if (attributed instanceof String siteIp && usableIp(siteIp)) {
+      return normalizeIp(siteIp);
+    }
     String trusted = firstHeader(request, "CF-Connecting-IP", "True-Client-IP", "X-Real-IP");
     if (trusted != null) {
       return normalizeIp(trusted);
@@ -23,6 +30,14 @@ public final class ClientSignals {
       return normalizeIp(hops[hops.length - 1].trim());
     }
     return normalizeIp(request.getRemoteAddr());
+  }
+
+  public static boolean usableIp(String ip) {
+    if (ip == null) {
+      return false;
+    }
+    String value = ip.trim();
+    return !value.isEmpty() && value.length() <= 80 && value.matches("[0-9a-fA-F:.]+");
   }
 
   public static String normalizeIp(String ip) {

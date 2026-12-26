@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
+import { siteProxyHeaders } from "@/lib/site-proxy";
 
 export const ACCESS_COOKIE = "portfolio_access";
 export const REFRESH_COOKIE = "portfolio_refresh";
@@ -73,7 +74,7 @@ export async function isAdmin() {
   }
   try {
     const response = await fetch(`${apiBase()}/api/auth/session`, {
-      headers: { Authorization: `Bearer ${access}` },
+      headers: { ...(await siteProxyHeaders()), Authorization: `Bearer ${access}` },
       cache: "no-store",
       signal: AbortSignal.timeout(2_500),
     });

@@ -143,9 +143,14 @@ export async function proxy(request: NextRequest) {
   }
 
   try {
+    const proxyHeaders: Record<string, string> = { "Content-Type": "application/json" };
+    const secret = ingestSecret();
+    const ip = clientIp(request);
+    if (secret) proxyHeaders["X-Security-Ingest"] = secret;
+    if (ip) proxyHeaders["X-Portfolio-Client-IP"] = ip;
     const refreshed = await fetch(`${apiBase()}/api/auth/refresh`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: proxyHeaders,
       body: JSON.stringify({ refreshToken: refresh, deviceId }),
       cache: "no-store",
       signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),

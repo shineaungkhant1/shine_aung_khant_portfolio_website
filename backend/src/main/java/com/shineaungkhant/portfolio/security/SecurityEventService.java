@@ -56,7 +56,7 @@ public class SecurityEventService {
     return allowReport(ip == null ? "unknown" : ip);
   }
 
-  private boolean secretMatches(String providedSecret) {
+  public boolean secretMatches(String providedSecret) {
     if (ingestSecret.isBlank() || providedSecret == null) {
       return false;
     }

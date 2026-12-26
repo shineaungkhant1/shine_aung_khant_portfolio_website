@@ -83,26 +83,58 @@ function file(formData: FormData, name: string) {
   return blob as File;
 }
 
+function lockedOut(error: unknown) {
+  return error instanceof ApiError
+    && error.status === 429
+    && error.message.toLowerCase().includes("too many attempts");
+}
+
+function transientApiFailure(error: unknown) {
+  if (!(error instanceof ApiError) || error.status == null) return true;
+  if (lockedOut(error)) return false;
+  return error.status === 429 || error.status === 502 || error.status === 503 || error.status === 504;
+}
+
+async function loginWithRetry(password: string, deviceId: string) {
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await apiPublic<{ accessToken: string; refreshToken: string }>(
+        "/api/auth/login",
+        "POST",
+        {
+          username: process.env.API_USERNAME ?? "admin",
+          password,
+          deviceId,
+        },
+        attempt === 0 ? 45_000 : 12_000,
+      );
+    } catch (error) {
+      unstable_rethrow(error);
+      lastError = error;
+      if (!transientApiFailure(error) || attempt === 2) break;
+      await new Promise((resolve) => setTimeout(resolve, 1200 * (attempt + 1)));
+    }
+  }
+  throw lastError;
+}
+
 export async function login(formData: FormData) {
   const password = text(formData, "password");
   const deviceId = await readDeviceId();
   try {
-    const tokens = await apiPublic<{ accessToken: string; refreshToken: string }>("/api/auth/login", "POST", {
-      username: process.env.API_USERNAME ?? "admin",
-      password,
-      deviceId,
-    });
+    const tokens = await loginWithRetry(password, deviceId);
     await setDeviceCookie(deviceId);
     await setTokenCookies(tokens.accessToken, tokens.refreshToken);
   } catch (error) {
     unstable_rethrow(error);
-    if (error instanceof ApiError && error.status === 429) {
+    if (lockedOut(error)) {
       redirect("/admin/login?error=rate");
     }
     if (error instanceof ApiError && error.status === 401) {
       redirect("/admin/login?error=1");
     }
-    if (error instanceof ApiError && (error.status === 502 || error.status === 503 || error.status === 504)) {
+    if (error instanceof ApiError && (error.status === 429 || error.status === 502 || error.status === 503 || error.status === 504)) {
       redirect("/admin/login?error=api");
     }
     redirect("/admin/login?error=api");

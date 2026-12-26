@@ -1,5 +1,6 @@
 import "server-only";
 import { readAccessToken } from "@/lib/admin-session";
+import { siteProxyHeaders } from "@/lib/site-proxy";
 import type { CertificationItem, EducationItem, ExperienceItem, Profile, Project } from "@/lib/data";
 
 export class ApiError extends Error {
@@ -40,6 +41,7 @@ async function request<T>(
       cache: "no-store",
       signal: init?.signal ?? AbortSignal.timeout(timeoutMs),
       headers: {
+        ...(await siteProxyHeaders()),
         ...(authenticated ? { Authorization: await authorization() } : {}),
         ...(init?.body ? { "Content-Type": "application/json" } : {}),
         ...init?.headers,
@@ -66,9 +68,7 @@ export function apiSend<T>(path: string, method: "POST" | "PUT", body: unknown) 
 }
 
 export function apiPublic<T>(path: string, method: "POST", body: unknown, timeoutMs = 15_000) {
-  // Login must tolerate Render cold starts (often 30–60s on free tier).
-  const wait = path.includes("/api/auth/login") ? Math.max(timeoutMs, 55_000) : timeoutMs;
-  return request<T>(path, { method, body: JSON.stringify(body) }, false, wait);
+  return request<T>(path, { method, body: JSON.stringify(body) }, false, timeoutMs);
 }
 
 export function apiDelete(path: string) {
@@ -93,7 +93,7 @@ export async function apiUpload(file: File, kind: "photo" | "certificate" | "res
       method: "POST",
       cache: "no-store",
       signal: AbortSignal.timeout(60_000),
-      headers: { Authorization: await authorization() },
+      headers: { ...(await siteProxyHeaders()), Authorization: await authorization() },
       body,
     });
   } catch {

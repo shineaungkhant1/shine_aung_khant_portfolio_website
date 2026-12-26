@@ -48,6 +48,66 @@ class AuthRateLimitTest {
   }
 
   @Test
+  void locksTheForwardedVisitorIpWhenTheSiteSecretIsPresent() throws Exception {
+    String visitor = "203.0.113.40";
+    String vercel = "203.0.113.41";
+    for (int attempt = 0; attempt < 8; attempt++) {
+      mvc.perform(post("/api/auth/login")
+              .contentType(MediaType.APPLICATION_JSON)
+              .content("""
+                  {"username":"admin","password":"wrong","deviceId":"device-rate-cccc"}
+                  """)
+              .header("X-Security-Ingest", "test-security-ingest")
+              .header("X-Portfolio-Client-IP", visitor)
+              .with(fromAddress(vercel)))
+          .andExpect(status().isUnauthorized());
+    }
+
+    mvc.perform(post("/api/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"username":"admin","password":"changeme","deviceId":"device-rate-dddd"}
+                """)
+            .header("X-Security-Ingest", "test-security-ingest")
+            .header("X-Portfolio-Client-IP", visitor)
+            .with(fromAddress(vercel)))
+        .andExpect(status().isTooManyRequests());
+
+    mvc.perform(post("/api/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"username":"admin","password":"wrong","deviceId":"device-rate-eeee"}
+                """)
+            .header("X-Security-Ingest", "test-security-ingest")
+            .header("X-Portfolio-Client-IP", "203.0.113.42")
+            .with(fromAddress(vercel)))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void ignoresAForwardedVisitorIpWithoutTheSiteSecret() throws Exception {
+    String remote = "203.0.113.50";
+    for (int attempt = 0; attempt < 8; attempt++) {
+      mvc.perform(post("/api/auth/login")
+              .contentType(MediaType.APPLICATION_JSON)
+              .content("""
+                  {"username":"admin","password":"wrong","deviceId":"device-rate-ffff"}
+                  """)
+              .header("X-Portfolio-Client-IP", "203.0.113.51")
+              .with(fromAddress(remote)))
+          .andExpect(status().isUnauthorized());
+    }
+
+    mvc.perform(post("/api/auth/login")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"username":"admin","password":"changeme","deviceId":"device-rate-gggg"}
+                """)
+            .with(fromAddress(remote)))
+        .andExpect(status().isTooManyRequests());
+  }
+
+  @Test
   void locksAnAddressAfterRepeatedBasicGuessesOnGet() throws Exception {
     String wrong = basic("admin", "wrong-password");
     for (int attempt = 0; attempt < 8; attempt++) {
