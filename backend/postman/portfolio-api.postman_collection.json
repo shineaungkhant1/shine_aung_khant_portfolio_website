@@ -221,6 +221,74 @@
       ]
     },
     {
+      "name": "Categories",
+      "item": [
+        {
+          "name": "List categories",
+          "request": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/categories" },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": { "method": "GET", "header": [], "url": "{{baseUrl}}/api/categories" },
+              "status": "OK",
+              "code": 200,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"Streaming\",\n    \"sortOrder\": 0,\n    \"projectCount\": 3\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Mobility\"\n}" },
+            "url": "{{baseUrl}}/api/categories"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "url": "{{baseUrl}}/api/categories" },
+              "status": "Created",
+              "code": 201,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"id\": 5,\n  \"name\": \"Mobility\",\n  \"sortOrder\": 4,\n  \"projectCount\": 0\n}"
+            },
+            {
+              "name": "401 Unauthorized",
+              "originalRequest": { "method": "POST", "header": [], "url": "{{baseUrl}}/api/categories" },
+              "status": "Unauthorized",
+              "code": 401,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"error\": \"Unauthorized\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete category",
+          "request": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/categories/5" },
+          "response": [
+            {
+              "name": "204 No Content",
+              "originalRequest": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/categories/5" },
+              "status": "No Content",
+              "code": 204,
+              "header": [],
+              "body": ""
+            },
+            {
+              "name": "400 category in use",
+              "originalRequest": { "method": "DELETE", "header": [], "url": "{{baseUrl}}/api/categories/1" },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [{ "key": "Content-Type", "value": "application/json" }],
+              "body": "{\n  \"error\": \"Move or delete the 3 projects in this category first\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "Projects",
       "item": [
         {
@@ -285,7 +353,7 @@
               "status": "Bad Request",
               "code": 400,
               "header": [{ "key": "Content-Type", "value": "application/json" }],
-              "body": "{\n  \"error\": \"Category must be Streaming, Commerce, Education, or Delivery\"\n}"
+              "body": "{\n  \"error\": \"Choose an existing category, or add one in Categories\"\n}"
             }
           ]
         },

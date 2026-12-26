@@ -1,5 +1,6 @@
 package com.shineaungkhant.portfolio.project;
 
+import com.shineaungkhant.portfolio.category.CategoryService;
 import com.shineaungkhant.portfolio.common.AdminAccess;
 import com.shineaungkhant.portfolio.common.Clean;
 import com.shineaungkhant.portfolio.common.NotFoundException;
@@ -12,9 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProjectService {
 
   private final ProjectRepository projects;
+  private final CategoryService categories;
 
-  public ProjectService(ProjectRepository projects) {
+  public ProjectService(ProjectRepository projects, CategoryService categories) {
     this.projects = projects;
+    this.categories = categories;
   }
 
   @Transactional(readOnly = true)
@@ -39,7 +42,7 @@ public class ProjectService {
   @Transactional
   public Project create(ProjectRequest request) {
     Project project = new Project();
-    project.apply(request, uniqueSlug(Clean.slug(request.slug() == null || request.slug().isBlank() ? request.name() : request.slug()), null));
+    project.apply(withCategory(request), uniqueSlug(Clean.slug(request.slug() == null || request.slug().isBlank() ? request.name() : request.slug()), null));
     project.setSortOrder(nextSortOrder());
     return projects.save(project);
   }
@@ -49,7 +52,7 @@ public class ProjectService {
     Project project = projects.findBySlug(slug).orElseThrow(() -> new NotFoundException("Project not found"));
     loadText(project);
     String nextSlug = Clean.slug(request.slug() == null || request.slug().isBlank() ? request.name() : request.slug());
-    project.apply(request, uniqueSlug(nextSlug, project.getId()));
+    project.apply(withCategory(request), uniqueSlug(nextSlug, project.getId()));
     return projects.save(project);
   }
 
@@ -57,6 +60,25 @@ public class ProjectService {
   public void delete(String slug) {
     Project project = projects.findBySlug(slug).orElseThrow(() -> new NotFoundException("Project not found"));
     projects.delete(project);
+  }
+
+  private ProjectRequest withCategory(ProjectRequest request) {
+    return new ProjectRequest(
+        request.slug(),
+        request.name(),
+        categories.requireName(request.category()),
+        request.org(),
+        request.period(),
+        request.summary(),
+        request.outcome(),
+        request.points(),
+        request.stack(),
+        request.appStore(),
+        request.playStore(),
+        request.icon(),
+        request.cover(),
+        request.featured(),
+        request.active());
   }
 
   private void loadText(Project project) {

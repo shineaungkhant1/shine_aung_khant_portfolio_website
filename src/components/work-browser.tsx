@@ -3,30 +3,30 @@
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ProjectCard } from "@/components/project-card";
-import { categories, type Category, type Project } from "@/lib/data";
+import type { Project } from "@/lib/data";
 
-function isCategory(value: string | null): value is Category | "All" {
-  return Boolean(value && (categories as string[]).includes(value));
-}
-
-export function WorkBrowser({ projects }: { projects: Project[] }) {
+export function WorkBrowser({ projects, categories }: { projects: Project[]; categories: string[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const initial = isCategory(searchParams.get("category")) ? searchParams.get("category")! : "All";
-  const [filter, setFilter] = useState<Category | "All">(initial as Category | "All");
+  const filters = useMemo(
+    () => ["All", ...categories.filter((category, index) => categories.indexOf(category) === index)],
+    [categories],
+  );
+  const initial = searchParams.get("category");
+  const [filter, setFilter] = useState(initial && filters.includes(initial) ? initial : "All");
 
   useEffect(() => {
-    const next = isCategory(searchParams.get("category")) ? searchParams.get("category")! : "All";
-    setFilter(next as Category | "All");
-  }, [searchParams]);
+    const next = searchParams.get("category");
+    setFilter(next && filters.includes(next) ? next : "All");
+  }, [searchParams, filters]);
 
   const visible = useMemo(
     () => (filter === "All" ? projects : projects.filter((project) => project.category === filter)),
     [filter, projects],
   );
 
-  function select(category: Category | "All") {
+  function select(category: string) {
     setFilter(category);
     const params = new URLSearchParams(searchParams.toString());
     if (category === "All") params.delete("category");
@@ -39,7 +39,7 @@ export function WorkBrowser({ projects }: { projects: Project[] }) {
     <div>
       <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur-md sm:-mx-5 sm:px-5">
         <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter projects">
-          {categories.map((category) => {
+          {filters.map((category) => {
             const selected = filter === category;
             const count =
               category === "All" ? projects.length : projects.filter((project) => project.category === category).length;

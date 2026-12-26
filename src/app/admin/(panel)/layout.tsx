@@ -21,6 +21,7 @@ const links = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/profile", label: "Profile" },
   { href: "/admin/projects", label: "Projects" },
+  { href: "/admin/categories", label: "Categories" },
   { href: "/admin/experience", label: "Experience" },
   { href: "/admin/education", label: "Education" },
   { href: "/admin/certifications", label: "Certificates" },

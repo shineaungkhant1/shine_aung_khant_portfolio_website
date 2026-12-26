@@ -1,7 +1,7 @@
 import "server-only";
 import { readAccessToken } from "@/lib/admin-session";
 import { siteProxyHeaders } from "@/lib/site-proxy";
-import type { CertificationItem, EducationItem, ExperienceItem, Profile, Project } from "@/lib/data";
+import type { CategoryItem, CertificationItem, EducationItem, ExperienceItem, Profile, Project } from "@/lib/data";
 
 export class ApiError extends Error {
   readonly status?: number;
@@ -109,6 +109,7 @@ export async function apiUpload(file: File, kind: "photo" | "certificate" | "res
 
 export type ApiProfile = Profile;
 export type ApiProject = Project;
+export type ApiCategory = CategoryItem;
 export type ApiExperience = ExperienceItem;
 export type ApiEducation = EducationItem;
 export type ApiCertification = CertificationItem;

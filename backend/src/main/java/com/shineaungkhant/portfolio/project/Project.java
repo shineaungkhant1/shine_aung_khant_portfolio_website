@@ -6,8 +6,6 @@ import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -21,13 +19,6 @@ import java.util.List;
 @Table(name = "projects")
 public class Project {
 
-  public enum Category {
-    Streaming,
-    Commerce,
-    Education,
-    Delivery
-  }
-
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
@@ -38,9 +29,8 @@ public class Project {
   @Column(nullable = false)
   private String name;
 
-  @Enumerated(EnumType.STRING)
-  @Column(nullable = false)
-  private Category category;
+  @Column(nullable = false, length = 40)
+  private String category;
 
   @Column(nullable = false)
   private String org;
@@ -97,7 +87,7 @@ public class Project {
     return name;
   }
 
-  public Category getCategory() {
+  public String getCategory() {
     return category;
   }
 
@@ -160,11 +150,7 @@ public class Project {
   public void apply(ProjectRequest request, String slug) {
     this.slug = slug;
     name = Clean.required(request.name());
-    try {
-      category = Category.valueOf(Clean.required(request.category()));
-    } catch (IllegalArgumentException exception) {
-      throw new IllegalArgumentException("Category must be Streaming, Commerce, Education, or Delivery");
-    }
+    category = Clean.required(request.category());
     org = Clean.required(request.org());
     period = Clean.required(request.period());
     summary = Clean.required(request.summary());

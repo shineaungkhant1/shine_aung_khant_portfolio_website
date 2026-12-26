@@ -23,6 +23,14 @@ import {
   type ApiProject,
 } from "@/lib/portfolio-api";
 
+export async function createCategory(formData: FormData) {
+  await attempt("/admin/categories", () => apiSend("/api/categories", "POST", { name: text(formData, "name") }));
+}
+
+export async function deleteCategory(formData: FormData) {
+  await attempt("/admin/categories", () => apiDelete(`/api/categories/${text(formData, "id")}`));
+}
+
 function message(error: unknown) {
   if (error instanceof ApiError) return error.message;
   if (error instanceof Error) {

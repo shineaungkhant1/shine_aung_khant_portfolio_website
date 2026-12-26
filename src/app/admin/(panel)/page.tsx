@@ -5,6 +5,7 @@ import { redirectOnApiError } from "@/lib/admin-problem";
 import {
   apiGet,
   type ApiAnalyticsSummary,
+  type ApiCategory,
   type ApiCertification,
   type ApiEducation,
   type ApiExperience,
@@ -35,8 +36,9 @@ const emptySecurity: ApiSecuritySummary = {
 
 export default async function AdminHomePage() {
   try {
-    const [projects, experience, education, certifications, analytics, security] = await Promise.all([
+    const [projects, categories, experience, education, certifications, analytics, security] = await Promise.all([
       apiGet<ApiProject[]>("/api/projects"),
+      apiGet<ApiCategory[]>("/api/categories"),
       apiGet<ApiExperience[]>("/api/experience"),
       apiGet<ApiEducation[]>("/api/education"),
       apiGet<ApiCertification[]>("/api/certifications"),
@@ -60,6 +62,12 @@ export default async function AdminHomePage() {
         ]
           .filter(Boolean)
           .join(" · "),
+      },
+      {
+        href: "/admin/categories",
+        label: "Categories",
+        count: categories.length,
+        detail: "Labels for project forms and the work filter",
       },
       {
         href: "/admin/experience",

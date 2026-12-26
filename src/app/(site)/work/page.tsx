@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { WorkBrowser } from "@/components/work-browser";
-import { getProjects } from "@/lib/content";
+import { getCategories, getProjects } from "@/lib/content";
 
 export const revalidate = 30;
 
@@ -11,7 +11,11 @@ export const metadata: Metadata = {
 };
 
 export default async function WorkPage() {
-  const projects = await getProjects();
+  const [projects, categories] = await Promise.all([getProjects(), getCategories()]);
+  const categoryNames = [
+    ...categories.map((category) => category.name),
+    ...projects.map((project) => project.category),
+  ].filter((name, index, all) => name && all.indexOf(name) === index);
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-5 sm:pt-14">
@@ -25,7 +29,7 @@ export default async function WorkPage() {
       </p>
       <div className="mt-10">
         <Suspense fallback={<div className="h-64 animate-pulse rounded-[1.4rem] border border-line bg-card" />}>
-          <WorkBrowser projects={projects} />
+          <WorkBrowser projects={projects} categories={categoryNames} />
         </Suspense>
       </div>
     </div>

@@ -4,7 +4,7 @@ import { ProjectFields } from "@/components/admin/project-fields";
 import { SubmitButton } from "@/components/admin/submit-button";
 import { BackLink, Notice, PageHeader, Panel, dangerClass, primaryClass } from "@/components/admin/ui";
 import { redirectOnApiError } from "@/lib/admin-problem";
-import { ApiError, apiGet, type ApiProject } from "@/lib/portfolio-api";
+import { ApiError, apiGet, type ApiCategory, type ApiProject } from "@/lib/portfolio-api";
 
 export const dynamic = "force-dynamic";
 
@@ -18,8 +18,12 @@ export default async function EditProjectPage({
   const { slug } = await params;
   const query = await searchParams;
   let project: ApiProject;
+  let categories: ApiCategory[];
   try {
-    project = await apiGet<ApiProject>(`/api/projects/${slug}`);
+    [project, categories] = await Promise.all([
+      apiGet<ApiProject>(`/api/projects/${slug}`),
+      apiGet<ApiCategory[]>("/api/categories"),
+    ]);
   } catch (error) {
     if (error instanceof ApiError && error.message === "Project not found") notFound();
     redirectOnApiError(error);
@@ -40,7 +44,7 @@ export default async function EditProjectPage({
 
       <form action={updateProject} className="grid gap-5">
         <Panel title="Project details">
-          <ProjectFields project={project} />
+          <ProjectFields project={project} categories={categories.map((category) => category.name)} />
         </Panel>
         <div className="flex flex-wrap items-center justify-stretch gap-3 sm:justify-between">
           <SubmitButton className={primaryClass} pendingLabel="Saving…">

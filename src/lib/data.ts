@@ -31,11 +31,14 @@ export const profile = {
     "Flutter Developer shipping production Android and iOS apps across streaming, education, commerce, and delivery. I build with Clean Architecture and BLoC—from video playback and Android TV to campus learning platforms and realtime order flows—and optimize startup, images, and media for reliable performance on low-end devices.",
 } satisfies Profile;
 
-export type Category =
-  | "Streaming"
-  | "Commerce"
-  | "Education"
-  | "Delivery";
+export type Category = string;
+
+export type CategoryItem = {
+  id?: number;
+  name: string;
+  sortOrder?: number;
+  projectCount?: number;
+};
 
 export type Project = {
   id?: number;
@@ -340,13 +343,14 @@ export const projects: Project[] = [
   },
 ];
 
-export const categories: Array<Category | "All"> = [
-  "All",
-  "Streaming",
-  "Commerce",
-  "Education",
-  "Delivery",
-];
+export const defaultCategoryNames = ["Streaming", "Commerce", "Education", "Delivery"] as const;
+
+export const categories: Array<Category | "All"> = ["All", ...defaultCategoryNames];
+
+export const defaultCategories: CategoryItem[] = defaultCategoryNames.map((name, index) => ({
+  name,
+  sortOrder: index,
+}));
 
 export function getProject(slug: string) {
   return projects.find((project) => project.slug === slug);

@@ -13,4 +13,6 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
   List<Project> findAllByOrderBySortOrderAscIdAsc();
 
   List<Project> findAllByActiveTrueOrderBySortOrderAscIdAsc();
+
+  long countByCategory(String category);
 }

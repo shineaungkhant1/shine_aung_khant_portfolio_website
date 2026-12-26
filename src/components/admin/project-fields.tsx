@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Project } from "@/lib/data";
 import { ActiveToggle } from "@/components/admin/active-toggle";
 import { ProjectImageField } from "@/components/admin/project-image-field";
@@ -5,9 +6,16 @@ import { SwitchField } from "@/components/admin/switch-field";
 import { fieldClass, hintClass, labelClass } from "@/components/admin/ui";
 import { projectCoverSrc, projectIconSrc } from "@/components/project-visual";
 
-const categories = ["Streaming", "Commerce", "Education", "Delivery"];
+export function ProjectFields({
+  project,
+  categories,
+}: {
+  project?: Project;
+  categories: string[];
+}) {
+  const options = categories.length > 0 ? categories : project?.category ? [project.category] : [];
+  const selected = project?.category && options.includes(project.category) ? project.category : options[0] ?? "";
 
-export function ProjectFields({ project }: { project?: Project }) {
   return (
     <div className="grid gap-5">
       {project?.slug ? <input type="hidden" name="originalSlug" value={project.slug} /> : null}
@@ -30,11 +38,16 @@ export function ProjectFields({ project }: { project?: Project }) {
         </label>
         <label className={labelClass}>
           Category
-          <select className={fieldClass} name="category" defaultValue={project?.category ?? "Streaming"}>
-            {categories.map((category) => (
+          <select className={fieldClass} name="category" required defaultValue={selected} disabled={options.length === 0}>
+            {options.map((category) => (
               <option key={category}>{category}</option>
             ))}
           </select>
+          <span className={hintClass}>
+            <Link href="/admin/categories" className="underline decoration-line underline-offset-4 hover:text-clay">
+              Add or delete categories
+            </Link>
+          </span>
         </label>
       </div>
 

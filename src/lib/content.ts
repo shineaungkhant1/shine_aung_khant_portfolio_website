@@ -1,10 +1,12 @@
 import { cache } from "react";
 import {
   certifications as staticCertifications,
+  defaultCategories,
   education as staticEducation,
   experience as staticExperience,
   profile as staticProfile,
   projects as staticProjects,
+  type CategoryItem,
   type CertificationItem,
   type EducationItem,
   type ExperienceItem,
@@ -45,6 +47,7 @@ function visible<T extends { active?: boolean }>(items: T[]) {
 
 export const getProfile = cache(() => readOr<Profile>("/api/profile", staticProfile));
 export const getProjects = cache(async () => visible(await readOr<Project[]>("/api/projects", staticProjects)));
+export const getCategories = cache(() => readOr<CategoryItem[]>("/api/categories", defaultCategories));
 export const getExperience = cache(async () =>
   visible(await readOr<ExperienceItem[]>("/api/experience", staticExperience)),
 );
