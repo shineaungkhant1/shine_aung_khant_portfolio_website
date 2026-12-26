@@ -54,10 +54,14 @@ public class SecurityConfig {
             .requestMatchers(HttpMethod.POST, "/api/analytics/pageview").permitAll()
             .requestMatchers(HttpMethod.POST, "/api/security/report").permitAll()
             .requestMatchers(HttpMethod.GET, "/api/auth/session").authenticated()
+            .requestMatchers(HttpMethod.HEAD, "/api/auth/session").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/analytics/**").authenticated()
+            .requestMatchers(HttpMethod.HEAD, "/api/analytics/**").authenticated()
             .requestMatchers("/api/security/**").authenticated()
             .requestMatchers(HttpMethod.GET, "/api/**").permitAll()
+            .requestMatchers(HttpMethod.HEAD, "/api/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/uploads/**").permitAll()
+            .requestMatchers(HttpMethod.HEAD, "/uploads/**").permitAll()
             .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
             .requestMatchers("/api/**").authenticated()
             .anyRequest().permitAll())
@@ -66,8 +70,10 @@ public class SecurityConfig {
         .addFilterBefore(new BearerTokenFilter(tokens, sessions), BasicAuthenticationFilter.class)
         .addFilterBefore(new AuthRateLimitFilter(new AuthRateLimiter(), securityEvents), BasicAuthenticationFilter.class)
         .addFilterBefore(new PageviewRateLimitFilter(new PageviewRateLimiter()), BasicAuthenticationFilter.class)
+        .addFilterBefore(new ProbeBlockFilter(securityEvents), BasicAuthenticationFilter.class)
         .addFilterBefore(new SecurityMonitorFilter(securityEvents), BasicAuthenticationFilter.class)
-        .addFilterAfter(new SecurityHeadersFilter(production), BasicAuthenticationFilter.class)
+        // Wrap the whole chain so blocked probes still get CSP, HSTS, and framing headers.
+        .addFilterBefore(new SecurityHeadersFilter(production), BearerTokenFilter.class)
         .build();
   }
 

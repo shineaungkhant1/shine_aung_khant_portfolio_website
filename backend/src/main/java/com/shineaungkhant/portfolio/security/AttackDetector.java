@@ -1,5 +1,7 @@
 package com.shineaungkhant.portfolio.security;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 
@@ -33,8 +35,8 @@ public final class AttackDetector {
   private AttackDetector() {}
 
   public static Detection detect(String path, String query, String userAgent) {
-    String normalizedPath = lower(path);
-    String normalizedQuery = lower(query);
+    String normalizedPath = lower(decode(path));
+    String normalizedQuery = lower(decode(query));
     String haystack = normalizedPath + "?" + normalizedQuery;
     String ua = lower(userAgent);
 
@@ -60,6 +62,17 @@ public final class AttackDetector {
       }
     }
     return null;
+  }
+
+  private static String decode(String value) {
+    if (value == null || value.isBlank()) {
+      return "";
+    }
+    try {
+      return URLDecoder.decode(value, StandardCharsets.UTF_8);
+    } catch (IllegalArgumentException exception) {
+      return value;
+    }
   }
 
   private static String lower(String value) {

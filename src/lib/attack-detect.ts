@@ -50,13 +50,22 @@ const INJECTION = [
   "etc/passwd",
 ];
 
+function decode(value?: string | null) {
+  if (!value) return "";
+  try {
+    return decodeURIComponent(value.replace(/\+/g, " "));
+  } catch {
+    return value;
+  }
+}
+
 export function detectAttack(input: {
   path?: string | null;
   query?: string | null;
   userAgent?: string | null;
 }): DetectedAttack | null {
-  const path = (input.path ?? "").toLowerCase();
-  const query = (input.query ?? "").toLowerCase();
+  const path = decode(input.path).toLowerCase();
+  const query = decode(input.query).toLowerCase();
   const haystack = `${path}?${query}`;
   const userAgent = (input.userAgent ?? "").toLowerCase();
 

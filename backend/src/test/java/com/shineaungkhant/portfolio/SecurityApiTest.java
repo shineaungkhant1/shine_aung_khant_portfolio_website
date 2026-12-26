@@ -3,12 +3,13 @@ package com.shineaungkhant.portfolio;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
@@ -25,6 +26,11 @@ class SecurityApiTest {
   @Test
   void recordsProbeAndKeepsSummaryAdminOnly() throws Exception {
     mvc.perform(get("/.env").header("User-Agent", "sqlmap/1.7"))
+        .andExpect(status().isNotFound())
+        .andExpect(header().string("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"))
+        .andExpect(header().string("X-Frame-Options", "DENY"));
+
+    mvc.perform(get("/api/profile").queryParam("q", "union select"))
         .andExpect(status().isNotFound());
 
     mvc.perform(get("/api/security/summary"))

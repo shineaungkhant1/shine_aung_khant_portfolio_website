@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 import {
   clearTokenCookies,
@@ -40,7 +40,7 @@ async function requireAdmin() {
 }
 
 function refreshPublicSite() {
-  revalidateTag("portfolio");
+  updateTag("portfolio");
   revalidatePath("/", "layout");
   revalidatePath("/work");
   revalidatePath("/work/[slug]", "page");

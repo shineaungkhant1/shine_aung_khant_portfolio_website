@@ -1,7 +1,7 @@
 package com.shineaungkhant.portfolio.security;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -100,7 +100,7 @@ public class IpGeoService {
   }
 
   private static String text(JsonNode node, String field) {
-    String value = node.path(field).asText(null);
+    String value = node.path(field).asText("");
     return value == null || value.isBlank() ? null : value;
   }
 

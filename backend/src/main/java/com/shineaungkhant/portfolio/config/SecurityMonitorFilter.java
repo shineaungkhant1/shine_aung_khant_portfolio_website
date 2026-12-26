@@ -23,7 +23,7 @@ class SecurityMonitorFilter extends OncePerRequestFilter {
       throws ServletException, IOException {
     HttpServletRequest incoming = request;
     if (shouldCacheBody(request)) {
-      incoming = new ContentCachingRequestWrapper(request);
+      incoming = new ContentCachingRequestWrapper(request, 4_096);
     }
 
     chain.doFilter(incoming, response);

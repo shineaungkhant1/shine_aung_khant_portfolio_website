@@ -23,8 +23,10 @@ class SecurityHeadersFilter extends OncePerRequestFilter {
     response.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     response.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
     response.setHeader("Cross-Origin-Resource-Policy", "same-site");
+    response.setHeader("Cross-Origin-Opener-Policy", "same-origin");
+    response.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; base-uri 'none'");
     if (production) {
-      response.setHeader("Strict-Transport-Security", "max-age=63072000; includeSubDomains");
+      response.setHeader("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
     }
     chain.doFilter(request, response);
   }

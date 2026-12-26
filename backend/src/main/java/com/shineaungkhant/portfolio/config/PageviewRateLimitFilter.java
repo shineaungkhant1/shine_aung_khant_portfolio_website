@@ -23,7 +23,10 @@ class PageviewRateLimitFilter extends OncePerRequestFilter {
       return;
     }
 
-    String key = request.getRemoteAddr();
+    String key = com.shineaungkhant.portfolio.security.ClientSignals.ip(request);
+    if (key == null || key.isBlank()) {
+      key = request.getRemoteAddr();
+    }
     long now = System.currentTimeMillis();
     if (!limiter.allow(key, now)) {
       // Silent 204 keeps beacons quiet and avoids teaching bots the limit shape.

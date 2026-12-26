@@ -27,8 +27,8 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(IllegalStateException.class)
-  ResponseEntity<Map<String, String>> conflictState(IllegalStateException exception) {
-    return ResponseEntity.status(500).body(Map.of("error", exception.getMessage()));
+  ResponseEntity<Map<String, String>> conflictState() {
+    return ResponseEntity.status(500).body(Map.of("error", "The request could not be completed"));
   }
 
   @ExceptionHandler(MethodArgumentNotValidException.class)

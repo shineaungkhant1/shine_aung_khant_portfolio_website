@@ -12,13 +12,15 @@ public final class ClientSignals {
   private ClientSignals() {}
 
   public static String ip(HttpServletRequest request) {
+    String trusted = firstHeader(request, "CF-Connecting-IP", "True-Client-IP", "X-Real-IP");
+    if (trusted != null) {
+      return normalizeIp(trusted);
+    }
     String forwarded = request.getHeader("X-Forwarded-For");
     if (forwarded != null && !forwarded.isBlank()) {
-      return normalizeIp(forwarded.split(",")[0].trim());
-    }
-    String realIp = firstHeader(request, "X-Real-IP", "CF-Connecting-IP", "True-Client-IP");
-    if (realIp != null) {
-      return normalizeIp(realIp);
+      String[] hops = forwarded.split(",");
+      // The nearest proxy appends the connecting address. Prefer that hop over a client-supplied prefix.
+      return normalizeIp(hops[hops.length - 1].trim());
     }
     return normalizeIp(request.getRemoteAddr());
   }

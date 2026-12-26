@@ -1,7 +1,7 @@
 package com.shineaungkhant.portfolio.auth;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Instant;
@@ -66,7 +66,7 @@ public class AccessTokens {
   private String encode(Object value) {
     try {
       return Base64.getUrlEncoder().withoutPadding().encodeToString(json.writeValueAsBytes(value));
-    } catch (JsonProcessingException exception) {
+    } catch (JacksonException exception) {
       throw new IllegalStateException(exception);
     }
   }

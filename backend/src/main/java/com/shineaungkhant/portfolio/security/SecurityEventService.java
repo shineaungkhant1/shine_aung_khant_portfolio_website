@@ -1,21 +1,24 @@
 package com.shineaungkhant.portfolio.security;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 public class SecurityEventService {
@@ -34,18 +37,32 @@ public class SecurityEventService {
       SecurityEventRepository events,
       IpGeoService geo,
       ObjectMapper mapper,
+      Environment environment,
       @Value("${app.security.ingest-secret:}") String ingestSecret) {
     this.events = events;
     this.geo = geo;
     this.mapper = mapper;
     this.ingestSecret = ingestSecret == null ? "" : ingestSecret.trim();
+    boolean production = Arrays.asList(environment.getActiveProfiles()).contains("prod");
+    if (production && this.ingestSecret.length() < 16) {
+      throw new IllegalStateException("Set SECURITY_INGEST_SECRET to at least 16 characters in production");
+    }
   }
 
   public boolean ingestAllowed(String providedSecret, String ip) {
-    if (ingestSecret.isBlank() || providedSecret == null || !ingestSecret.equals(providedSecret)) {
+    if (!secretMatches(providedSecret)) {
       return false;
     }
     return allowReport(ip == null ? "unknown" : ip);
+  }
+
+  private boolean secretMatches(String providedSecret) {
+    if (ingestSecret.isBlank() || providedSecret == null) {
+      return false;
+    }
+    byte[] expected = ingestSecret.getBytes(StandardCharsets.UTF_8);
+    byte[] actual = providedSecret.getBytes(StandardCharsets.UTF_8);
+    return expected.length == actual.length && MessageDigest.isEqual(expected, actual);
   }
 
   @Transactional
@@ -181,8 +198,8 @@ public class SecurityEventService {
         return;
       }
       JsonNode node = mapper.readTree(new String(body, StandardCharsets.UTF_8));
-      event.setAttemptedUsername(ClientSignals.clip(node.path("username").asText(null), 120));
-      event.setDeviceId(ClientSignals.clip(node.path("deviceId").asText(null), 128));
+      event.setAttemptedUsername(ClientSignals.clip(node.path("username").asText(""), 120));
+      event.setDeviceId(ClientSignals.clip(node.path("deviceId").asText(""), 128));
     } catch (Exception ignored) {
       // Login body may already have been consumed; still keep the rest of the event.
     }

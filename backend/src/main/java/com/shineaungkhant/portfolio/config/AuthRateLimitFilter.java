@@ -29,7 +29,10 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
       return;
     }
 
-    String key = request.getRemoteAddr();
+    String key = com.shineaungkhant.portfolio.security.ClientSignals.ip(request);
+    if (key == null || key.isBlank()) {
+      key = request.getRemoteAddr();
+    }
     long now = System.currentTimeMillis();
     if (limiter.isLocked(key, now)) {
       response.setStatus(429);
@@ -43,8 +46,9 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
     }
 
     chain.doFilter(request, response);
-    boolean login = "POST".equals(request.getMethod()) && "/api/auth/login".equals(request.getRequestURI());
-    if (request.getHeader("Authorization") == null && !login) {
+    boolean credentialPost = "POST".equals(request.getMethod())
+        && ("/api/auth/login".equals(request.getRequestURI()) || "/api/auth/refresh".equals(request.getRequestURI()));
+    if (request.getHeader("Authorization") == null && !credentialPost) {
       return;
     }
     if (response.getStatus() == 401) {
@@ -66,7 +70,7 @@ class AuthRateLimitFilter extends OncePerRequestFilter {
     if ("OPTIONS".equals(method)) {
       return false;
     }
-    if ("POST".equals(method) && "/api/auth/login".equals(uri)) {
+    if ("POST".equals(method) && ("/api/auth/login".equals(uri) || "/api/auth/refresh".equals(uri))) {
       return true;
     }
     // Count credentialed GETs/HEADs too so Basic/Bearer guessing cannot bypass lockout.

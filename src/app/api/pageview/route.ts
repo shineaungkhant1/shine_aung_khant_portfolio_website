@@ -12,11 +12,16 @@ function apiBase() {
 }
 
 function clientKey(request: Request) {
+  const vercel = request.headers.get("x-vercel-forwarded-for");
+  if (vercel) return vercel.split(",")[0]?.trim() || "unknown";
+  const realIp = request.headers.get("x-real-ip") ?? request.headers.get("cf-connecting-ip");
+  if (realIp) return realIp.trim();
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
+    const hops = forwarded.split(",").map((hop) => hop.trim()).filter(Boolean);
+    return hops[hops.length - 1] ?? "unknown";
   }
-  return request.headers.get("x-real-ip") ?? "unknown";
+  return "unknown";
 }
 
 function allow(key: string, now = Date.now()) {
