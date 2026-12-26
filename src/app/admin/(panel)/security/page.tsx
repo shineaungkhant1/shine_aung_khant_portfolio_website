@@ -47,7 +47,21 @@ function coordsLabel(latitude?: number | null, longitude?: number | null) {
 }
 
 function mapHref(latitude: number, longitude: number) {
-  return `https://www.openstreetmap.org/?mlat=${latitude}&mlon=${longitude}#map=10/${latitude}/${longitude}`;
+  // Google Maps resolves on networks where OpenStreetMap DNS is blocked.
+  return `https://www.google.com/maps/search/?api=1&query=${latitude},${longitude}`;
+}
+
+function MapLink({ latitude, longitude }: { latitude: number; longitude: number }) {
+  return (
+    <a
+      href={mapHref(latitude, longitude)}
+      className="underline decoration-line underline-offset-4 transition hover:text-clay"
+      target="_blank"
+      rel="noreferrer"
+    >
+      Open approximate IP location
+    </a>
+  );
 }
 
 function unknownCoords(event: ApiSecurityEvent) {
@@ -120,6 +134,12 @@ export default async function AdminSecurityPage() {
                     </div>
                     <p className="mt-1 break-words text-muted [overflow-wrap:anywhere]">
                       Lat / long {coordsLabel(item.latitude, item.longitude)}
+                      {hasCoords(item.latitude, item.longitude) ? (
+                        <>
+                          {" · "}
+                          <MapLink latitude={item.latitude!} longitude={item.longitude!} />
+                        </>
+                      ) : null}
                     </p>
                   </li>
                 ))}
@@ -182,14 +202,7 @@ export default async function AdminSecurityPage() {
                       <dt className="text-muted">Map</dt>
                       <dd className="mt-1 text-ink">
                         {hasCoords(event.latitude, event.longitude) ? (
-                          <a
-                            href={mapHref(event.latitude!, event.longitude!)}
-                            className="underline decoration-line underline-offset-4 transition hover:text-clay"
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            Open approximate IP location
-                          </a>
+                          <MapLink latitude={event.latitude!} longitude={event.longitude!} />
                         ) : (
                           "Unknown"
                         )}
