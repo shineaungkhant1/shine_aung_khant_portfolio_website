@@ -3,6 +3,7 @@ import { Fraunces, Outfit } from "next/font/google";
 import Script from "next/script";
 import { SiteCursor } from "@/components/site-cursor";
 import { ThemeSync } from "@/components/theme-sync";
+import { ViewportSync } from "@/components/viewport-sync";
 import { profile } from "@/lib/data";
 import "./globals.css";
 
@@ -51,6 +52,7 @@ export default function RootLayout({
           {themeScript}
         </Script>
         <ThemeSync />
+        <ViewportSync />
         <SiteCursor />
         {children}
       </body>

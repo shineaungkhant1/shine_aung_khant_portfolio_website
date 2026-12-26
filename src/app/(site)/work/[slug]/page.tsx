@@ -41,7 +41,7 @@ export default async function ProjectPage({ params }: { params: Promise<Params> 
   const next = projects[(index + 1) % projects.length];
 
   return (
-    <article className="mx-auto max-w-6xl px-5 py-10 sm:py-14">
+    <article className="mx-auto max-w-6xl px-4 py-10 sm:px-5 sm:py-14">
       <Link href="/work" className="enter inline-flex min-h-11 items-center gap-2 text-sm text-muted hover:text-ink">
         <ArrowIcon direction="left" />
         All work

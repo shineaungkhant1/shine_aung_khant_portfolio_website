@@ -5,7 +5,7 @@ export async function ContactSection() {
   const profile = await getProfile();
   return (
     <section id="contact" className="reveal scroll-mt-24 border-t border-line">
-      <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:py-20 md:grid-cols-[1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-5 sm:py-20 md:grid-cols-[1fr_1fr]">
         <div>
           <p className="text-xs tracking-[0.16em] text-muted uppercase">Contact</p>
           <h2 className="mt-3 max-w-md font-serif text-4xl tracking-tight sm:text-5xl">

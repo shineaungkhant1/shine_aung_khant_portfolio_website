@@ -21,13 +21,13 @@ export default async function HomePage() {
           <p className="enter text-xs tracking-[0.18em] text-muted uppercase">
             {profile.role} · {profile.location}
           </p>
-          <h1 className="enter enter-1 shimmer-name mt-4 font-serif text-[clamp(2.8rem,10vw,6.4rem)] leading-[1.05] tracking-tight">
+          <h1 className="enter enter-1 shimmer-name mt-4 max-w-full font-serif text-[clamp(2.35rem,11vw,6.4rem)] leading-[1.05] tracking-tight break-words">
             Shine
             <br />
             Aung Khant
           </h1>
           <p className="enter enter-2 mt-6 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{profile.summary}</p>
-          <div className="enter enter-3 mt-8 flex flex-wrap gap-3">
+          <div className="enter enter-3 mt-8 flex flex-wrap gap-3 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
             <Link
               href="/work"
               className="press inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-ink px-5 text-sm whitespace-nowrap text-paper hover:bg-clay"
@@ -61,7 +61,7 @@ export default async function HomePage() {
       </HeroScroll>
 
       <section id="work" className="border-t border-line">
-        <div className="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 py-12 sm:px-5 sm:py-16">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
             <div>
               <p className="text-xs tracking-[0.16em] text-muted uppercase">Selected work</p>
@@ -90,7 +90,7 @@ export default async function HomePage() {
       </section>
 
       <section className="reveal border-t border-line">
-        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-3 sm:gap-10 sm:py-16">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:grid-cols-3 sm:gap-10 sm:px-5 sm:py-16">
           <div>
             <p className="font-serif text-4xl tracking-tight sm:text-5xl">{projects.length}</p>
             <p className="mt-2 text-muted">Flutter apps in this portfolio, from streaming to campus tools.</p>

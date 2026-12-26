@@ -37,7 +37,7 @@ export function WorkBrowser({ projects }: { projects: Project[] }) {
 
   return (
     <div>
-      <div className="sticky top-16 z-20 -mx-5 border-b border-line bg-paper/90 px-5 py-3 backdrop-blur-md">
+      <div className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-20 -mx-4 border-b border-line bg-paper/90 px-4 py-3 backdrop-blur-md sm:-mx-5 sm:px-5">
         <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter projects">
           {categories.map((category) => {
             const selected = filter === category;

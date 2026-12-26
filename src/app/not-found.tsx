@@ -10,7 +10,7 @@ export default function NotFound() {
       <Starfield />
       <div className="site-content">
       <header className="sticky top-0 z-40 border-b border-line/80 bg-paper/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center px-5">
+        <div className="mx-auto flex h-16 max-w-6xl items-center px-4 sm:px-5">
           <Link href="/" className="flex min-w-0 items-center gap-2.5">
             <span className="header-orbit shrink-0">
               <OrbitPortrait size="mark" alt="" />
@@ -19,7 +19,7 @@ export default function NotFound() {
           </Link>
         </div>
       </header>
-      <div className="mx-auto flex min-h-[70vh] max-w-6xl flex-col justify-center px-5 py-16">
+      <div className="mx-auto flex min-h-[70vh] max-w-6xl flex-col justify-center px-4 py-16 sm:px-5">
         <div className="mb-6 w-[7.5rem]">
           <OrbitPortrait size="page" alt="" />
         </div>

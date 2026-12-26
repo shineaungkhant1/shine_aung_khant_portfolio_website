@@ -142,7 +142,7 @@ export function SiteHeader({ resumeHref, portrait }: { resumeHref?: string; port
       <div className="absolute inset-x-0 top-0 h-0.5 bg-line/70" aria-hidden="true">
         <div ref={progress} className="h-full origin-left bg-clay" style={{ transform: "scaleX(0)" }} />
       </div>
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-3 sm:px-5">
         <Link
           href="/"
           className="flex min-w-0 items-center gap-2.5"
@@ -215,7 +215,7 @@ export function SiteHeader({ resumeHref, portrait }: { resumeHref?: string; port
             shown ? "is-in opacity-100" : "pointer-events-none opacity-0"
           }`}
         >
-          <nav id="mobile-nav" className="px-5 py-4" aria-label="Mobile">
+          <nav id="mobile-nav" className="px-4 py-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-5" aria-label="Mobile">
             <ul className="grid gap-1 text-2xl">
               {links.map((link) => (
                 <li key={link.href}>

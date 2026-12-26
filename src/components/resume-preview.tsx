@@ -23,7 +23,7 @@ function PageFace({
         src={page.src}
         alt=""
         draggable={false}
-        className="relative block h-auto max-h-[calc(100dvh-9rem)] w-auto max-w-full rounded-sm bg-white object-contain shadow-2xl"
+        className="relative block h-auto max-h-[calc(var(--vvh,100dvh)-9rem)] w-auto max-w-full rounded-sm bg-white object-contain shadow-2xl"
       />
       {interactive
         ? page.links.map((link, linkIndex) => (
@@ -182,7 +182,7 @@ export function ResumePreview() {
   const pageCount = pages.length;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 h-dvh overflow-hidden">
+    <div className="resume-overlay">
       <button
         type="button"
         aria-label="Close resume preview"
@@ -195,7 +195,7 @@ export function ResumePreview() {
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative flex h-full max-h-dvh w-full flex-col px-4 py-4 outline-none sm:px-8"
+        className="relative flex h-full max-h-full w-full flex-col px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] outline-none sm:px-8"
       >
         <div className={`flex w-full shrink-0 items-center justify-between text-paper ${shown ? "resume-backdrop is-in" : "resume-backdrop"}`}>
           <p id={titleId} className="font-serif text-2xl tracking-tight">

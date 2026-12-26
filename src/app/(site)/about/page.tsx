@@ -28,7 +28,7 @@ export default async function AboutPage() {
 
   return (
     <>
-      <div className="mx-auto max-w-6xl px-5 py-14">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-5">
         <p className="enter text-xs tracking-[0.16em] text-muted uppercase">About</p>
         <h1 className="enter enter-1 mt-3 max-w-3xl font-serif text-4xl tracking-tight sm:text-6xl">
           I build the app, then I get it onto the stores.

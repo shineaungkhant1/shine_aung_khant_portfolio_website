@@ -14,7 +14,7 @@ export default async function WorkPage() {
   const projects = await getProjects();
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-10 pb-14 sm:pt-14">
+    <div className="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-5 sm:pt-14">
       <p className="enter text-xs tracking-[0.16em] text-muted uppercase">Work</p>
       <h1 className="enter enter-1 mt-3 max-w-2xl font-serif text-4xl tracking-tight sm:text-5xl">
         Mobile products, with store links only where a public listing exists.

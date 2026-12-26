@@ -154,6 +154,7 @@ export function Starfield() {
     resize();
     draw(0);
     window.addEventListener("resize", resize);
+    window.addEventListener("orientationchange", resize);
     window.visualViewport?.addEventListener("resize", resize);
     window.visualViewport?.addEventListener("scroll", resize);
     window.addEventListener("pointermove", onPointer, { passive: true });
@@ -162,6 +163,7 @@ export function Starfield() {
 
     return () => {
       window.removeEventListener("resize", resize);
+      window.removeEventListener("orientationchange", resize);
       window.visualViewport?.removeEventListener("resize", resize);
       window.visualViewport?.removeEventListener("scroll", resize);
       window.removeEventListener("pointermove", onPointer);
