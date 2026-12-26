@@ -240,15 +240,6 @@ html.has-site-cursor [contenteditable="true"] {
   }
 }
 
-@keyframes settle {
-  from {
-    scale: 1.08;
-  }
-  to {
-    scale: 1;
-  }
-}
-
 .page-enter {
   opacity: 1;
 }
@@ -329,22 +320,8 @@ a:hover .btn-arrow-left {
 .reveal,
 .media-in {
   opacity: 1;
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .reveal {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 42%;
-    }
-
-    .media-in {
-      animation: settle linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 50%;
-    }
-  }
+  translate: none;
+  scale: none;
 }
 
 .hero-scroll {
