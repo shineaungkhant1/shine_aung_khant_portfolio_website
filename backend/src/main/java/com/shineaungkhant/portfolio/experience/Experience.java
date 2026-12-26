@@ -87,7 +87,10 @@ public class Experience {
     org = Clean.required(request.org());
     place = Clean.required(request.place());
     period = Clean.required(request.period());
-    points = Clean.list(request.points());
+    if (points == null) {
+      points = new ArrayList<>();
+    }
+    Clean.replace(points, request.points());
     active = request.active() == null || Boolean.TRUE.equals(request.active());
   }
 }

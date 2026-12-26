@@ -9,11 +9,12 @@ export function Notice({ saved, error }: { saved?: string; error?: string }) {
     setVisible(Boolean(saved || error));
     if (!saved && !error) return;
 
+    if (error) return;
+
     const timeout = window.setTimeout(() => {
       setVisible(false);
       const url = new URL(window.location.href);
       url.searchParams.delete("saved");
-      url.searchParams.delete("error");
       window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
     }, 3200);
 

@@ -56,8 +56,10 @@ public class Project {
   @Column(name = "item")
   private List<String> stack = new ArrayList<>();
 
+  @Column(length = 400)
   private String appStore;
 
+  @Column(length = 400)
   private String playStore;
 
   @Column(length = 400)
@@ -155,8 +157,14 @@ public class Project {
     period = Clean.required(request.period());
     summary = Clean.required(request.summary());
     outcome = Clean.text(request.outcome());
-    points = Clean.list(request.points());
-    stack = Clean.list(request.stack());
+    if (points == null) {
+      points = new ArrayList<>();
+    }
+    if (stack == null) {
+      stack = new ArrayList<>();
+    }
+    Clean.replace(points, request.points());
+    Clean.replace(stack, request.stack());
     appStore = Links.optionalHttps(request.appStore());
     playStore = Links.optionalHttps(request.playStore());
     if (request.icon() != null) {

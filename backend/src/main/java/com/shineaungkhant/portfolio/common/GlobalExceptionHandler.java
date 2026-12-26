@@ -41,7 +41,14 @@ public class GlobalExceptionHandler {
   }
 
   @ExceptionHandler(DataIntegrityViolationException.class)
-  ResponseEntity<Map<String, String>> conflict() {
-    return ResponseEntity.status(409).body(Map.of("error", "That value is already in use"));
+  ResponseEntity<Map<String, String>> conflict(DataIntegrityViolationException exception) {
+    String detail = String.valueOf(exception.getMostSpecificCause().getMessage()).toLowerCase();
+    if (detail.contains("too long") || detail.contains("value too long") || detail.contains("character varying")) {
+      return ResponseEntity.badRequest().body(Map.of("error", "One of the fields is too long to save"));
+    }
+    if (detail.contains("duplicate") || detail.contains("unique") || detail.contains("already exists")) {
+      return ResponseEntity.status(409).body(Map.of("error", "That value is already in use"));
+    }
+    return ResponseEntity.status(409).body(Map.of("error", "Could not save that change"));
   }
 }

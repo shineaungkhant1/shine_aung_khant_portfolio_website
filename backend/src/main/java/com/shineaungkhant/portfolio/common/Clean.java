@@ -25,6 +25,16 @@ public final class Clean {
     return cleaned;
   }
 
+  /**
+   * Keep the persistent collection instance. Replacing an {@code @ElementCollection}
+   * list makes Hibernate insert the new rows before deleting the old ones, which
+   * collides with the {@code (owner_id, position)} primary key on Postgres.
+   */
+  public static void replace(List<String> current, List<String> values) {
+    current.clear();
+    current.addAll(list(values));
+  }
+
   public static String text(String value) {
     if (value == null) {
       return null;
