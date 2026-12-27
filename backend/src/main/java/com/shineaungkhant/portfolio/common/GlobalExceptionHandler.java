@@ -2,6 +2,8 @@ package com.shineaungkhant.portfolio.common;
 
 import com.shineaungkhant.portfolio.auth.AuthRejectedException;
 import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -10,6 +12,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+  private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
   @ExceptionHandler(AuthRejectedException.class)
   ResponseEntity<Map<String, String>> unauthorized(AuthRejectedException exception) {
@@ -43,6 +47,7 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(DataIntegrityViolationException.class)
   ResponseEntity<Map<String, String>> conflict(DataIntegrityViolationException exception) {
     String detail = String.valueOf(exception.getMostSpecificCause().getMessage()).toLowerCase();
+    log.warn("Save rejected by the database: {}", exception.getMostSpecificCause().getMessage());
     if (detail.contains("too long") || detail.contains("value too long") || detail.contains("character varying")) {
       return ResponseEntity.badRequest().body(Map.of("error", "One of the fields is too long to save"));
     }
